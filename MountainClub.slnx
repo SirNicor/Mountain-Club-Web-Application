@@ -4,6 +4,7 @@
     <Project Path="src/Application/Application.csproj" />
     <Project Path="src/Domain/Domain.csproj" />
     <Project Path="src/Infrastructure/Infrastructure.csproj" />
+    <File Path="src/setup-contracts.ps1" />
     <File Path="src\setup-connection.ps1" />
   </Folder>
 </Solution>
