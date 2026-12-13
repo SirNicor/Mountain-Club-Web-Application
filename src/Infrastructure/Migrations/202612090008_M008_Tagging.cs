@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace MountainClub.Infrastructure.Migrations;
+namespace Infrastructure.Migrations;
 
 [Migration(202612090008)]
 public class M008_Tagging : Migration

@@ -402,3 +402,35 @@ ehthumbs.db
 ###Bruno and Postman###
 bruno/environments/local.json
 postman/local.postman_environment.json
+
+# === MountainClub: project-specific rules (Stage A) ===
+
+# Local secrets and configuration
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.user.json
+
+# Uploaded files / media
+wwwroot/uploads/
+wwwroot/media/
+Uploads/
+
+# Frontend tooling caches
+.vite/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local API-client environments (may contain tokens)
+bruno/environments/local.json
+postman/local.postman_environment.json
+
+# Explicitly tracked — never ignore these:
+!*.csproj
+!*.slnx
+!Directory.Build.props
+!src/Infrastructure/Migrations/*.cs
+!**/Properties/launchSettings.json
+!*.bru

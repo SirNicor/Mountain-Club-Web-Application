@@ -1,16 +1,20 @@
-using Dapper;
-using MountainClub.Infrastructure.Migrations;
+﻿using Api.Endpoints;
+using Api.Middleware;
+using Infrastructure.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
-
-builder.Services.AddSingleton(MigrationRunner.GetConnectionString());
-
-MigrationRunner.Run(args.Contains("--db-rollback"));
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapAuthEndpoints();
+app.MapRegistrationEndpoints();
 
 app.Run();

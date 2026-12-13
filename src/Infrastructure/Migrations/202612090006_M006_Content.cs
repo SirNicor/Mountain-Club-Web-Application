@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace MountainClub.Infrastructure.Migrations;
+namespace Infrastructure.Migrations;
 
 [Migration(202612090006)]
 public class M006_Content : Migration

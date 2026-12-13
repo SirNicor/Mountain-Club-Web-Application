@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace MountainClub.Infrastructure.Migrations;
+namespace Infrastructure.Migrations;
 
 [Migration(202612090003)]
 public class M003_Rbac : Migration

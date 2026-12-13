@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Domain.Common;
 
@@ -11,6 +11,6 @@ public abstract class LookupEntity : BaseEntity
     [Required, MaxLength(100)]
     public string Name { get; set; } = string.Empty;
 
-    [Required, MaxLength(255)]
+    [Required, MaxLength(500)]
     public string Description { get; set; } = string.Empty;
 }

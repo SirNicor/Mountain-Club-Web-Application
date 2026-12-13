@@ -1,9 +1,10 @@
-using FluentMigrator.Runner;
+﻿using FluentMigrator.Runner;
+using FluentMigrator.Runner.Initialization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace MountainClub.Infrastructure.Migrations;
+namespace Infrastructure.Migrations;
 
 public static class MigrationRunner
 {
@@ -29,7 +30,28 @@ public static class MigrationRunner
             ?? throw new InvalidOperationException("Connection string 'Postgres' not found.");
     }
 
-    public static void Run(bool rollback = false)
+    public static void MigrateUp() =>
+        WithRunner((runner, _) => runner.MigrateUp());
+
+    public static void MigrateDown(long targetVersion) =>
+        WithRunner((runner, _) => runner.MigrateDown(targetVersion));
+
+    public static void ListMigrations(TextWriter output) =>
+        WithRunner((_, provider) =>
+        {
+            var loader = provider.GetRequiredService<IMigrationInformationLoader>();
+            var versionLoader = provider.GetRequiredService<IVersionLoader>();
+            var applied = new HashSet<long>(versionLoader.VersionInfo.AppliedMigrations());
+
+            foreach (var migration in loader.LoadMigrations())
+            {
+                var info = migration.Value;
+                var status = applied.Contains(info.Version) ? "applied" : "pending";
+                output.WriteLine($"{info.Version}  {status,-8}  {info.Description}");
+            }
+        });
+
+    private static void WithRunner(Action<IMigrationRunner, IServiceProvider> action)
     {
         var connectionString = GetConnectionString();
 
@@ -43,11 +65,6 @@ public static class MigrationRunner
             .BuildServiceProvider();
 
         using var scope = serviceProvider.CreateScope();
-        var runner = scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
-
-        if (rollback)
-            runner.MigrateDown(0);
-        else
-            runner.MigrateUp();
+        action(scope.ServiceProvider.GetRequiredService<IMigrationRunner>(), scope.ServiceProvider);
     }
 }

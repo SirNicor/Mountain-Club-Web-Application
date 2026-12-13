@@ -1,5 +1,4 @@
-#nullable enable
-
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 
@@ -12,10 +11,8 @@ public sealed record PagedResult<T>(
     int PageSize)
 {
     public int TotalPages => PageSize > 0 ? (int)Math.Ceiling(TotalCount / (double)PageSize) : 0;
-
-    public bool HasPrevious => Page > 1;
-
-    public bool HasNext => Page < TotalPages;
+    public bool HasPrevious => TotalPages > 0 && Page > 1;
+    public bool HasNext => TotalPages > 0 && Page < TotalPages;
 
     public static PagedResult<T> Empty(int page, int pageSize) =>
         new(Array.Empty<T>(), 0, page, pageSize);
