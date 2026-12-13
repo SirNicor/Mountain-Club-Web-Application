@@ -434,3 +434,7 @@ postman/local.postman_environment.json
 !src/Infrastructure/Migrations/*.cs
 !**/Properties/launchSettings.json
 !*.bru
+
+#powershell script
+setup.ps1
+check.ps1
