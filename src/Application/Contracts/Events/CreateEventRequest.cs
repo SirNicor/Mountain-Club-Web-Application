@@ -1,4 +1,8 @@
-﻿namespace Application.Contracts.Events;
+#nullable enable
+using System;
+using System.Collections.Generic;
+
+namespace Application.Contracts.Events;
 
 public sealed record CreateEventRequest(
     string Title,
@@ -13,4 +17,5 @@ public sealed record CreateEventRequest(
     DateTime EndDate,
     DateTime RegistrationDeadline,
     int MaxParticipants,
-    decimal Price);
+    decimal Price,
+    IReadOnlyList<int>? TagIds = null);

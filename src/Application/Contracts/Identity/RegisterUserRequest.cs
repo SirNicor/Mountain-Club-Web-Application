@@ -1,4 +1,7 @@
-﻿namespace Application.Contracts.Identity;
+#nullable enable
+using System;
+
+namespace Application.Contracts.Identity;
 
 public sealed record RegisterUserRequest(
     string Login,
@@ -11,4 +14,5 @@ public sealed record RegisterUserRequest(
     DateTime? DateOfBirth,
     int ExperienceMonths,
     string EmergencyContactName,
-    string EmergencyContactPhone);
+    string EmergencyContactPhone,
+    bool ConsentToPdProcessing);

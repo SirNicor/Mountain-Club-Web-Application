@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+#nullable enable
+using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Dapper;
 using Domain.Abstractions.Repositories.Rbac;
 using Domain.Entities.Rbac;
 using Infrastructure.Abstractions;
@@ -27,16 +28,34 @@ public sealed class RolePermissionRepository : RepositoryBase, IRolePermissionRe
                   AND ap.page_key = @pageKey
                   AND aa.activity_key = @activityKey
             );";
-        return await Session.Connection.ExecuteScalarAsync<bool>(
-            new CommandDefinition(sql, new { userId, pageKey, activityKey }, cancellationToken: ct));
+
+        return await ScalarAsync<bool>(sql, new { userId, pageKey, activityKey }, ct);
+    }
+
+    public async Task<bool> HasPermissionByRoleCodeAsync(string roleCode, string pageKey, string activityKey, CancellationToken ct = default)
+    {
+        const string sql = @"
+            SELECT EXISTS(
+                SELECT 1 FROM public.role_permission rp
+                JOIN public.role r ON r.id = rp.role_id
+                JOIN public.access_page ap ON ap.id = rp.access_page_id
+                JOIN public.access_activity aa ON aa.id = rp.access_activity_id
+                WHERE r.code = @roleCode
+                  AND r.is_active = true
+                  AND rp.is_active = true
+                  AND ap.page_key = @pageKey
+                  AND aa.activity_key = @activityKey
+            );";
+
+        return await ScalarAsync<bool>(sql, new { roleCode, pageKey, activityKey }, ct);
     }
 
     public Task<IReadOnlyList<RolePermission>> GetByRoleIdAsync(int roleId, CancellationToken ct = default) =>
-        throw new System.NotImplementedException();
+        throw new NotImplementedException();
 
     public Task<IReadOnlyList<RolePermission>> GetEffectiveByUserIdAsync(int userId, CancellationToken ct = default) =>
-        throw new System.NotImplementedException();
+        throw new NotImplementedException();
 
     public Task ReplaceForRoleAsync(int roleId, IEnumerable<RolePermission> permissions, CancellationToken ct = default) =>
-        throw new System.NotImplementedException();
+        throw new NotImplementedException();
 }

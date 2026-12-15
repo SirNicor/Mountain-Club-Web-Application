@@ -1,8 +1,9 @@
-﻿using System.Data;
+#nullable enable
+using System.Data.Common;
 
 namespace Infrastructure.Abstractions;
 
 public interface IDbConnectionFactory
 {
-    IDbConnection CreateConnection();
+    DbConnection CreateConnection();
 }

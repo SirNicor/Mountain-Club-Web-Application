@@ -1,8 +1,13 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using Application.Abstractions.Ports;
-using Infrastructure.Configuration;
+using Application.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -11,23 +16,30 @@ namespace Infrastructure.Security;
 public sealed class JwtAccessTokenProvider : IAccessTokenProvider
 {
     private readonly JwtOptions _options;
+    private readonly IClock _clock;
 
-    public JwtAccessTokenProvider(IOptions<JwtOptions> options) =>
-        _options = options.Value;
+    public JwtAccessTokenProvider(IOptions<JwtOptions> options, IClock clock)
+    {
+        _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+    }
 
     public AccessTokenResult CreateToken(AccessTokenDescriptor descriptor)
     {
+        if (descriptor is null)
+            throw new ArgumentNullException(nameof(descriptor));
+
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Secret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expires = DateTime.UtcNow.AddMinutes(_options.AccessTokenLifetimeMinutes);
+        var expires = _clock.UtcNow.AddMinutes(_options.AccessTokenLifetimeMinutes);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Sub, descriptor.UserId.ToString()),
-            new Claim(JwtRegisteredClaimNames.UniqueName, descriptor.Login),
-            new Claim(JwtRegisteredClaimNames.Email, descriptor.Email),
-            new Claim("roles", string.Join(",", descriptor.Roles)),
+            new(ClaimTypes.NameIdentifier, descriptor.UserId.ToString(CultureInfo.InvariantCulture)),
+            new(ClaimTypes.Name, descriptor.Login),
+            new(ClaimTypes.Email, descriptor.Email),
         };
+        claims.AddRange(descriptor.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var token = new JwtSecurityToken(
             issuer: _options.Issuer,
@@ -36,6 +48,9 @@ public sealed class JwtAccessTokenProvider : IAccessTokenProvider
             expires: expires,
             signingCredentials: creds);
 
-        return new AccessTokenResult(new JwtSecurityTokenHandler().WriteToken(token), expires);
+        var handler = new JwtSecurityTokenHandler();
+        handler.OutboundClaimTypeMap.Clear();
+
+        return new AccessTokenResult(handler.WriteToken(token), expires);
     }
 }

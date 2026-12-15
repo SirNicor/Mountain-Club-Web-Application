@@ -1,5 +1,4 @@
 #nullable enable
-
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,6 +13,8 @@ public interface IRolePermissionRepository
     Task<IReadOnlyList<RolePermission>> GetEffectiveByUserIdAsync(int userId, CancellationToken ct = default);
 
     Task<bool> HasPermissionAsync(int userId, string pageKey, string activityKey, CancellationToken ct = default);
+
+    Task<bool> HasPermissionByRoleCodeAsync(string roleCode, string pageKey, string activityKey, CancellationToken ct = default);
 
     Task ReplaceForRoleAsync(int roleId, IEnumerable<RolePermission> permissions, CancellationToken ct = default);
 }

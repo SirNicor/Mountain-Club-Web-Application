@@ -1,4 +1,5 @@
-﻿using System;
+#nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Abstractions.Ports;
@@ -10,22 +11,46 @@ public sealed class UnitOfWork : IUnitOfWork
 {
     private readonly IDbSession _session;
 
-    public UnitOfWork(IDbSession session) => _session = session;
+    public UnitOfWork(IDbSession session) =>
+        _session = session ?? throw new ArgumentNullException(nameof(session));
 
     public async Task<TResult> ExecuteAsync<TResult>(
         Func<CancellationToken, Task<TResult>> action,
         CancellationToken ct = default)
     {
-        _session.BeginTransaction();
+        if (action is null) throw new ArgumentNullException(nameof(action));
+
+        var ownsTransaction = !_session.HasActiveTransaction;
+
+        if (ownsTransaction)
+        {
+            await _session.BeginTransactionAsync(ct);
+        }
+
         try
         {
             var result = await action(ct);
-            _session.Commit();
+
+            if (ownsTransaction)
+            {
+                await _session.CommitAsync(ct);
+            }
+
             return result;
         }
         catch
         {
-            _session.Rollback();
+            if (ownsTransaction)
+            {
+                try
+                {
+                    await _session.RollbackAsync(ct);
+                }
+                catch
+                {
+                    // Swallow rollback exceptions, preserve original exception
+                }
+            }
             throw;
         }
     }
@@ -34,15 +59,37 @@ public sealed class UnitOfWork : IUnitOfWork
         Func<CancellationToken, Task> action,
         CancellationToken ct = default)
     {
-        _session.BeginTransaction();
+        if (action is null) throw new ArgumentNullException(nameof(action));
+
+        var ownsTransaction = !_session.HasActiveTransaction;
+
+        if (ownsTransaction)
+        {
+            await _session.BeginTransactionAsync(ct);
+        }
+
         try
         {
             await action(ct);
-            _session.Commit();
+
+            if (ownsTransaction)
+            {
+                await _session.CommitAsync(ct);
+            }
         }
         catch
         {
-            _session.Rollback();
+            if (ownsTransaction)
+            {
+                try
+                {
+                    await _session.RollbackAsync(ct);
+                }
+                catch
+                {
+                    // Swallow rollback exceptions, preserve original exception
+                }
+            }
             throw;
         }
     }

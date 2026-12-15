@@ -1,4 +1,6 @@
-﻿using System.IO;
+#nullable enable
+using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Abstractions.Ports;
@@ -17,7 +19,7 @@ public sealed class LocalFileStorage : IFileStorage
         if (!Directory.Exists(_rootPath)) Directory.CreateDirectory(_rootPath);
     }
 
-    public async Task<string> SaveAsync(Stream content, string fileName, string? subFolder = null, CancellationToken ct = default)
+    public async Task<string> SaveAsync(Stream content, string fileName, string? subFolder, CancellationToken ct = default)
     {
         var relative = Path.Combine(subFolder ?? string.Empty, $"{Guid.NewGuid()}_{fileName}");
         var full = Path.Combine(_rootPath, relative);

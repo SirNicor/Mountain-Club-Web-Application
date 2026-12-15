@@ -1,10 +1,11 @@
-﻿using System.Threading;
+#nullable enable
+using System.Threading;
 using System.Threading.Tasks;
-using Dapper;
 using Domain.Abstractions.Repositories.Identity;
 using Domain.Entities.Identity;
 using Infrastructure.Abstractions;
 using Infrastructure.Data;
+using Npgsql;
 
 namespace Infrastructure.Repositories;
 
@@ -15,15 +16,14 @@ public sealed class PersonalAccountRepository : RepositoryBase, IPersonalAccount
     public async Task<PersonalAccount?> GetByUserIdAsync(int userId, CancellationToken ct = default)
     {
         const string sql = "SELECT * FROM public.personal_account WHERE user_id = @userId;";
-        return await Session.Connection.QueryFirstOrDefaultAsync<PersonalAccount>(
-            new CommandDefinition(sql, new { userId }, cancellationToken: ct));
+        return await QueryFirstAsync<PersonalAccount>(sql, new { userId }, ct);
     }
 
     public async Task<int> UpsertAsync(PersonalAccount account, CancellationToken ct = default)
     {
         const string sql = @"
             INSERT INTO public.personal_account (
-                user_id, first_name, last_name, gender, date_of_birth, experience_months, 
+                user_id, first_name, last_name, gender, date_of_birth, experience_months,
                 emergency_contact_name, emergency_contact_phone, medical_info, avatar_url, bio, telegram_link, vk_link
             )
             VALUES (
@@ -44,8 +44,14 @@ public sealed class PersonalAccountRepository : RepositoryBase, IPersonalAccount
                 telegram_link = EXCLUDED.telegram_link,
                 vk_link = EXCLUDED.vk_link
             RETURNING user_id;";
-        
-        return await Session.Connection.ExecuteScalarAsync<int>(
-            new CommandDefinition(sql, account, cancellationToken: ct));
+
+        try
+        {
+            return await ScalarAsync<int>(sql, account, ct);
+        }
+        catch (PostgresException ex)
+        {
+            throw SqlErrorTranslator.Translate(ex);
+        }
     }
 }

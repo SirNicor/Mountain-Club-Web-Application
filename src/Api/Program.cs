@@ -1,20 +1,62 @@
-﻿using Api.Endpoints;
+using Api.Endpoints;
+using Api.Extensions;
+using Api.Http;
 using Api.Middleware;
+using Application.Abstractions.Ports;
+using Application.DependencyInjection;
 using Infrastructure.DependencyInjection;
+using StackExchange.Profiling;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
+{
+    options.SerializerOptions.PropertyNameCaseInsensitive = true;
+});
+builder.Services.AddApplication();
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserAccessor, HttpContextCurrentUserAccessor>();
+
+var corsOrigin = builder.Configuration["Cors:AllowedOrigin"]
+    ?? throw new System.InvalidOperationException("Cors:AllowedOrigin is not configured.");
+
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(corsOrigin)
+    .AllowCredentials()
+    .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+    .WithHeaders("Authorization", "Content-Type", "Accept")));
+
+builder.Services.AddOpenApi();
+
+if (builder.Configuration.GetValue<bool>("MiniProfiler:Enabled"))
+{
+    builder.Services.AddMiniProfiler(options => options.RouteBasePath = "/profiler");
+}
 
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+if (app.Configuration.GetValue<bool>("MiniProfiler:Enabled"))
+{
+    app.UseMiniProfiler();
+}
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = System.DateTime.UtcNow }));
 app.MapAuthEndpoints();
 app.MapRegistrationEndpoints();
+app.MapAdminEndpoints();
+app.MapAdminEventEndpoints();
+app.MapEventEndpoints();
+app.MapNotificationEndpoints();
+app.MapOpenApi();
 
 app.Run();

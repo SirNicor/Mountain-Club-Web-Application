@@ -1,6 +1,6 @@
-﻿using FluentMigrator.Runner;
+using FluentMigrator.Runner;
 using FluentMigrator.Runner.Initialization;
-using Microsoft.Extensions.Configuration;
+using Infrastructure.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -8,27 +8,7 @@ namespace Infrastructure.Migrations;
 
 public static class MigrationRunner
 {
-    public static string GetConnectionString()
-    {
-        var env = Environment.GetEnvironmentVariable("MOUNTAIN_CLUB_CONNECTION");
-        if (!string.IsNullOrWhiteSpace(env))
-            return env;
-
-        var path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "MountainClub",
-            "connection.json");
-
-        if (!File.Exists(path))
-            throw new FileNotFoundException($"Connection config not found: {path}");
-
-        var configuration = new ConfigurationBuilder()
-            .AddJsonFile(path, optional: false, reloadOnChange: false)
-            .Build();
-
-        return configuration.GetConnectionString("Postgres")
-            ?? throw new InvalidOperationException("Connection string 'Postgres' not found.");
-    }
+    public static string GetConnectionString() => ConnectionStringResolver.Resolve();
 
     public static void MigrateUp() =>
         WithRunner((runner, _) => runner.MigrateUp());

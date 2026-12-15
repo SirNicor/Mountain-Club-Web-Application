@@ -1,4 +1,4 @@
-﻿namespace Domain.Constants;
+namespace Domain.Constants;
 
 public static class RbacPages
 {
@@ -22,6 +22,11 @@ public static class RbacPages
     public const string AdminPanel = "admin_panel";
     public const string AdminUsers = "admin_users";
     public const string AdminApprovals = "admin_approvals";
+    public const string AdminEvents = "admin_events";
+    public const string AdminArticles = "admin_articles";
+    public const string AdminAlbums = "admin_albums";
+    public const string AdminAudit = "admin_audit";
+    public const string Notifications = "notifications";
 }
 
 public static class RbacActivities
@@ -37,6 +42,9 @@ public static class RbacActivities
     public const string Approve = "approve";
     public const string Reject = "reject";
     public const string Manage = "manage";
+    public const string Publish = "publish";
+    public const string Upload = "upload";
+    public const string MarkAttendance = "mark_attendance";
 }
 
 public static class RbacRoles

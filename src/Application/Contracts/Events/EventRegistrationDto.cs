@@ -1,4 +1,7 @@
-﻿namespace Application.Contracts.Events;
+#nullable enable
+using System;
+
+namespace Application.Contracts.Events;
 
 public sealed record EventRegistrationDto(
     int Id,
@@ -11,4 +14,6 @@ public sealed record EventRegistrationDto(
     DateTime RegistrationDate,
     DateTime? ConfirmedAt,
     decimal PaymentAmount,
-    string PaymentStatus);
+    string PaymentStatus,
+    DateTime? AttendedAt,
+    int? MarkedByUserId);

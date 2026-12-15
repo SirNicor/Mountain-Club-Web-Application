@@ -1,5 +1,4 @@
 #nullable enable
-
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Common;
@@ -34,4 +33,6 @@ public interface IUserRepository
     Task<bool> SetEmailConfirmedAsync(int userId, CancellationToken ct = default);
 
     Task<bool> UpdateLastLoginAsync(int userId, CancellationToken ct = default);
+
+    Task<bool> SetApprovedAsync(int userId, int approvedByUserId, CancellationToken ct = default);
 }
