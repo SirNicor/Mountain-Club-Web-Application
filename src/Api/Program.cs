@@ -8,6 +8,7 @@ using Infrastructure.DependencyInjection;
 using StackExchange.Profiling;
 
 var builder = WebApplication.CreateBuilder(args);
+Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, "wwwroot"));
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
@@ -59,6 +60,8 @@ app.MapEventEndpoints();
 app.MapNotificationEndpoints();
 app.MapPublicArticleEndpoints();
 app.MapAdminArticleEndpoints();
+app.MapPublicAlbumEndpoints();
+app.MapAdminAlbumEndpoints();
 app.MapOpenApi();
 
 app.Run();

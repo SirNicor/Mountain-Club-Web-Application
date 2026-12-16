@@ -443,3 +443,4 @@ test-results-*.csv
 verify-report.txt
 test-all-endpoints.ps1
 gate-*.ps1
+gate-*.csv

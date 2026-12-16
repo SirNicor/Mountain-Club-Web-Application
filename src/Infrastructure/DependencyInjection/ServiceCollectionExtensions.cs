@@ -6,6 +6,7 @@ using Domain.Abstractions.Repositories.Content;
 using Domain.Abstractions.Repositories.Events;
 using Domain.Abstractions.Repositories.Identity;
 using Domain.Abstractions.Repositories.Lookups;
+using Domain.Abstractions.Repositories.Media;
 using Domain.Abstractions.Repositories.Rbac;
 using Domain.Abstractions.Repositories.Tagging;
 using Infrastructure.Abstractions;
@@ -58,6 +59,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IRefreshTokenGenerator, RandomRefreshTokenGenerator>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddScoped<IPhotoAlbumRepository, PhotoAlbumRepository>();
+        services.AddScoped<IPhotoRepository, PhotoRepository>();
+        services.AddSingleton<IFileValidator, FileValidator>();
+        services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
+        services.AddSingleton<IUploadLimits, UploadLimitsAdapter>();
 
         services.AddScoped<IPermissionChecker, RbacPermissionChecker>();
 
