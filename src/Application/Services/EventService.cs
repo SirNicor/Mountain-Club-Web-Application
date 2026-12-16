@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Abstractions.Ports;
@@ -50,19 +51,19 @@ public sealed class EventService : IEventService
     public async Task<PagedResult<EventDto>> GetPagedAsync(EventFilter filter, CancellationToken ct = default)
     {
         var page = await _repository.GetPagedAsync(filter, ct);
-        return MapAsync(page);
+        return await MapAsync(page, ct);
     }
 
     public async Task<PagedResult<EventDto>> GetUpcomingAsync(PagedRequest request, CancellationToken ct = default)
     {
         var page = await _repository.GetUpcomingAsync(request, ct);
-        return MapAsync(page);
+        return await MapAsync(page, ct);
     }
 
     public async Task<PagedResult<EventDto>> GetPastAsync(PagedRequest request, CancellationToken ct = default)
     {
         var page = await _repository.GetPastAsync(request, ct);
-        return MapAsync(page);
+        return await MapAsync(page, ct);
     }
 
     public async Task<EventDto> CreateAsync(CreateEventRequest request, int createdByUserId, CancellationToken ct = default)
@@ -176,7 +177,7 @@ public sealed class EventService : IEventService
         }, ct);
     }
 
-    private PagedResult<EventDto> MapAsync(PagedResult<Event> page)
+    private async Task<PagedResult<EventDto>> MapAsync(PagedResult<Event> page, CancellationToken ct)
     {
         var items = new List<EventDto>(page.Items.Count);
         foreach (var entity in page.Items)

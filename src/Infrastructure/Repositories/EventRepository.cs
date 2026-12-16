@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -55,13 +56,19 @@ public sealed class EventRepository : RepositoryBase, IEventRepository
         return await QueryFirstAsync<Event>(sql, new { id }, ct);
     }
 
+    public async Task<IReadOnlyList<Event>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default)
+    {
+        var sql = $"SELECT {Columns} {Joins} WHERE e.id = ANY(@ids);";
+        return await QueryListAsync<Event>(sql, new { ids = ids.ToArray() }, ct);
+    }
+
     public async Task<PagedResult<Event>> GetPagedAsync(EventFilter filter, CancellationToken ct = default)
     {
         var (where, parameters) = BuildWhere(filter, null);
         var direction = filter.Direction == SortDirection.Asc ? "ASC" : "DESC";
         var column = _sortValidator.ResolveColumn(filter.SortBy);
 
-        var sql = new StringBuilder($"SELECT {Columns}, COUNT(*) OVER() AS total_count {Joins}");
+        var sql = new StringBuilder($"SELECT {Columns}, COUNT(*) OVER()::int AS total_count {Joins}");
         sql.Append('\n').Append(where)
            .Append($"\nORDER BY {column} {direction}, e.id ASC\nLIMIT @PageSize OFFSET @Offset;");
 
@@ -116,7 +123,7 @@ public sealed class EventRepository : RepositoryBase, IEventRepository
         var column = _sortValidator.ResolveColumn(filter.SortBy);
 
         var sql = new StringBuilder($@"
-            SELECT {Columns}, COUNT(*) OVER() AS total_count
+            SELECT {Columns}, COUNT(*) OVER()::int AS total_count
             FROM public.event e
             JOIN public.event_registration er ON er.event_id = e.id AND er.user_id = @UserId
             JOIN public.event_type et ON et.id = e.event_type_id
@@ -247,8 +254,8 @@ public sealed class EventRepository : RepositoryBase, IEventRepository
 
         if (f.TagIds is { Count: > 0 })
         {
-            clauses.Add("EXISTS (SELECT 1 FROM public.event_tag etg WHERE etg.event_id = e.id AND etg.tag_id = ANY(@TagIds))");
-            p.Add("TagIds", f.TagIds);
+            clauses.Add("EXISTS (SELECT 1 FROM public.event_tag etg WHERE etg.event_id = e.id AND etg.tag_id = ANY(string_to_array(@TagIds, ',')::int[]))");
+            p.Add("TagIds", string.Join(",", f.TagIds));
         }
 
         return (clauses.Count > 0 ? "WHERE " + string.Join(" AND ", clauses) : string.Empty, p);

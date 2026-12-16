@@ -1,5 +1,7 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Abstractions.Repositories.Identity;
@@ -19,6 +21,15 @@ public sealed class UserRepository : RepositoryBase, IUserRepository
     {
         const string sql = "SELECT * FROM public.users WHERE id = @id;";
         return await QueryFirstAsync<User>(sql, new { id }, ct);
+    }
+
+    public async Task<IReadOnlyList<User>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default)
+    {
+        var idArray = ids as int[] ?? ids.ToArray();
+        if (idArray.Length == 0) return new List<User>();
+
+        const string sql = "SELECT * FROM public.users WHERE id = ANY(string_to_array(@ids, ',')::int[]);";
+        return await QueryListAsync<User>(sql, new { ids = string.Join(",", idArray) }, ct);
     }
 
     public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)

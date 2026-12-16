@@ -304,26 +304,28 @@ public sealed class EventRegistrationService : IEventRegistrationService
         var statusNames = new Dictionary<int, string>();
         foreach (var status in statuses) statusNames[status.Id] = status.Name;
 
-        var logins = new Dictionary<int, string>();
-        var titles = new Dictionary<int, string>();
-        var items = new List<EventRegistrationDto>(page.Items.Count);
-
+        var userIds = new HashSet<int>();
+        var eventIds = new HashSet<int>();
         foreach (var registration in page.Items)
         {
-            if (!logins.TryGetValue(registration.UserId, out var login))
-            {
-                var user = await _userRepository.GetByIdAsync(registration.UserId, ct);
-                login = user?.Login ?? string.Empty;
-                logins[registration.UserId] = login;
-            }
+            userIds.Add(registration.UserId);
+            eventIds.Add(registration.EventId);
+        }
 
-            if (!titles.TryGetValue(registration.EventId, out var title))
-            {
-                var entity = await _eventRepository.GetByIdAsync(registration.EventId, ct);
-                title = entity?.Title ?? string.Empty;
-                titles[registration.EventId] = title;
-            }
+        var users = await _userRepository.GetByIdsAsync(userIds, ct);
+        var events = await _eventRepository.GetByIdsAsync(eventIds, ct);
 
+        var logins = new Dictionary<int, string>();
+        foreach (var user in users) logins[user.Id] = user.Login;
+
+        var titles = new Dictionary<int, string>();
+        foreach (var eventEntity in events) titles[eventEntity.Id] = eventEntity.Title;
+
+        var items = new List<EventRegistrationDto>(page.Items.Count);
+        foreach (var registration in page.Items)
+        {
+            var login = logins.TryGetValue(registration.UserId, out var userLogin) ? userLogin : string.Empty;
+            var title = titles.TryGetValue(registration.EventId, out var eventTitle) ? eventTitle : string.Empty;
             var statusName = statusNames.TryGetValue(registration.StatusId, out var name) ? name : string.Empty;
             items.Add(_mapper.ToDto(registration, statusName, login, title));
         }

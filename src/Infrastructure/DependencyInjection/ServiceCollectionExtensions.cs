@@ -2,6 +2,7 @@
 using Application.Abstractions.Ports;
 using Dapper;
 using Domain.Abstractions.Repositories.Audit;
+using Domain.Abstractions.Repositories.Content;
 using Domain.Abstractions.Repositories.Events;
 using Domain.Abstractions.Repositories.Identity;
 using Domain.Abstractions.Repositories.Lookups;
@@ -13,6 +14,7 @@ using Infrastructure.Data;
 using Infrastructure.Repositories;
 using Infrastructure.Security;
 using Infrastructure.Storage;
+using Infrastructure.Text;
 using Infrastructure.Time;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,6 +48,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IEventTagRepository, EventTagRepository>();
         services.AddScoped<IEventStatusRepository, EventStatusRepository>();
+        services.AddScoped<IArticleRepository, ArticleRepository>();
+        services.AddScoped<IArticleTagRepository, ArticleTagRepository>();
+        services.AddScoped<ISportCategoryRepository, SportCategoryRepository>();
+        services.AddSingleton<ISlugGenerator, SlugGenerator>();
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddSingleton<IAccessTokenProvider, JwtAccessTokenProvider>();

@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<RegistrationMapper>();
         services.AddSingleton<NotificationMapper>();
         services.AddSingleton<AuditMapper>();
+        services.AddSingleton<ArticleMapper>();
 
         services.AddSingleton<ISortFieldValidator<EventSortField>, EventSortFieldValidator>();
         services.AddSingleton<ISortFieldValidator<RegistrationSortField>, RegistrationSortFieldValidator>();

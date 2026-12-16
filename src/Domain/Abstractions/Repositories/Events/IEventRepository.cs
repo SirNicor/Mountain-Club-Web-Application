@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+#nullable enable
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Common;
@@ -10,6 +11,7 @@ public interface IEventRepository
 {
     Task<Event?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<Event?> GetByIdWithDetailsAsync(int id, CancellationToken ct = default);
+    Task<IReadOnlyList<Event>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default);
     Task<PagedResult<Event>> GetPagedAsync(EventFilter filter, CancellationToken ct = default);
     Task<PagedResult<Event>> GetUpcomingAsync(PagedRequest request, CancellationToken ct = default);
     Task<PagedResult<Event>> GetPastAsync(PagedRequest request, CancellationToken ct = default);

@@ -427,7 +427,7 @@ Thumbs.db
 bruno/environments/local.json
 postman/local.postman_environment.json
 
-# Explicitly tracked — never ignore these:
+# Explicitly tracked вЂ” never ignore these:
 !*.csproj
 !*.slnx
 !Directory.Build.props
@@ -438,3 +438,8 @@ postman/local.postman_environment.json
 #powershell script
 setup.ps1
 check.ps1
+# === MountainClub: test artifacts (must be local) ===
+test-results-*.csv
+verify-report.txt
+test-all-endpoints.ps1
+gate-*.ps1

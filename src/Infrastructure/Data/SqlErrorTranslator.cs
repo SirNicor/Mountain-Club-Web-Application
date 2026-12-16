@@ -26,6 +26,10 @@ public static class SqlErrorTranslator
                 $"Check constraint violation: {pgException.ConstraintName}. {pgException.Message}",
                 pgException),
 
+            "23001" => new BusinessException(
+                $"Restrict violation: {pgException.ConstraintName}. {pgException.Message}",
+                pgException),
+
             _ => exception
         };
     }

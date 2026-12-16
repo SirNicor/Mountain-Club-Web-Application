@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Abstractions.Repositories.Tagging;
@@ -26,14 +27,14 @@ public sealed class EventTagRepository : RepositoryBase, IEventTagRepository
         {
             await ExecuteAsync("DELETE FROM public.event_tag WHERE event_id = @eventId;", new { eventId }, ct);
 
-            foreach (var tagId in tagIds)
-            {
-                const string sql = @"
-                    INSERT INTO public.event_tag (event_id, tag_id)
-                    VALUES (@eventId, @tagId)
-                    ON CONFLICT (event_id, tag_id) DO NOTHING;";
-                await ExecuteAsync(sql, new { eventId, tagId }, ct);
-            }
+            var ids = tagIds as int[] ?? tagIds.ToArray();
+            if (ids.Length == 0) return;
+
+            const string sql = @"
+                INSERT INTO public.event_tag (event_id, tag_id)
+                SELECT @eventId, unnest(@tagIds)
+                ON CONFLICT (event_id, tag_id) DO NOTHING;";
+            await ExecuteAsync(sql, new { eventId, tagIds = ids }, ct);
         }
         catch (PostgresException ex)
         {

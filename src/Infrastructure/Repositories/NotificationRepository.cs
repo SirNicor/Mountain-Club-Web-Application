@@ -57,10 +57,28 @@ public sealed class NotificationRepository : RepositoryBase, INotificationReposi
 
     public async Task CreateBulkAsync(IEnumerable<Notification> notifications, CancellationToken ct = default)
     {
-        foreach (var notification in notifications)
+        var list = new List<Notification>();
+        foreach (var n in notifications) list.Add(n);
+        if (list.Count == 0) return;
+
+        var sb = new StringBuilder("INSERT INTO public.notification (user_id, is_read, created_at, title, message, type, action_url) VALUES ");
+        var p = new DynamicParameters();
+        for (var i = 0; i < list.Count; i++)
         {
-            await CreateAsync(notification, ct);
+            if (i > 0) sb.Append(',');
+            sb.Append($"(@UserId{i}, @IsRead{i}, @CreatedAt{i}, @Title{i}, @Message{i}, @Type{i}, @ActionUrl{i})");
+            var n = list[i];
+            p.Add($"UserId{i}", n.UserId);
+            p.Add($"IsRead{i}", n.IsRead);
+            p.Add($"CreatedAt{i}", n.CreatedAt);
+            p.Add($"Title{i}", n.Title);
+            p.Add($"Message{i}", n.Message);
+            p.Add($"Type{i}", n.Type);
+            p.Add($"ActionUrl{i}", n.ActionUrl);
         }
+        sb.Append(';');
+        try { await ExecuteAsync(sb.ToString(), p, ct); }
+        catch (PostgresException ex) { throw SqlErrorTranslator.Translate(ex); }
     }
 
     public async Task<bool> MarkReadAsync(int notificationId, int userId, CancellationToken ct = default)

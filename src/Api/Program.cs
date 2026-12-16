@@ -57,6 +57,8 @@ app.MapAdminEndpoints();
 app.MapAdminEventEndpoints();
 app.MapEventEndpoints();
 app.MapNotificationEndpoints();
+app.MapPublicArticleEndpoints();
+app.MapAdminArticleEndpoints();
 app.MapOpenApi();
 
 app.Run();
