@@ -25,6 +25,7 @@ public static class RbacPages
     public const string AdminEvents = "admin_events";
     public const string AdminArticles = "admin_articles";
     public const string AdminAlbums = "admin_albums";
+    public const string AdminLookups = "admin_lookups";
     public const string AdminAudit = "admin_audit";
     public const string Notifications = "notifications";
 }

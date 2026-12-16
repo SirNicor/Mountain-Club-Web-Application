@@ -1,5 +1,4 @@
 #nullable enable
-
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,11 +8,9 @@ namespace Domain.Abstractions.Repositories.Content;
 
 public interface IPageContentRepository
 {
-    Task<PageContent?> GetByKeyAsync(string key, CancellationToken ct = default);
+    Task<PageContent?> GetByKeyAsync(string pageKey, CancellationToken ct = default);
 
     Task<IReadOnlyList<PageContent>> GetAllAsync(CancellationToken ct = default);
 
-    Task<IReadOnlyList<PageContent>> GetPublishedAsync(CancellationToken ct = default);
-
-    Task<int> UpsertAsync(PageContent content, CancellationToken ct = default);
+    Task<int> UpsertAsync(PageContent page, CancellationToken ct = default);
 }

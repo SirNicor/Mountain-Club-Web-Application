@@ -35,9 +35,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AlbumMapper>();
         services.AddSingleton<PhotoMapper>();
         services.AddSingleton<EquipmentMapper>();
+        services.AddSingleton<LookupMapper>();
         services.AddScoped<IAlbumService, AlbumService>();
         services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<IEquipmentService, EquipmentService>();
+        services.AddScoped<ILookupService, LookupService>();
 
         services.AddSingleton<ISortFieldValidator<EventSortField>, EventSortFieldValidator>();
         services.AddSingleton<ISortFieldValidator<RegistrationSortField>, RegistrationSortFieldValidator>();

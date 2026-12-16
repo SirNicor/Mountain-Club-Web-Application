@@ -63,6 +63,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPhotoRepository, PhotoRepository>();
         services.AddScoped<IEquipmentRepository, EquipmentRepository>();
         services.AddScoped<IEventEquipmentRepository, EventEquipmentRepository>();
+        services.AddScoped<ITagRepository, TagRepository>();
+        services.AddScoped<ILocationRepository, LocationRepository>();
+        services.AddScoped<IEventTypeRepository, EventTypeRepository>();
+        services.AddScoped<IPageContentRepository, PageContentRepository>();
+        services.AddScoped<IClubContactRepository, ClubContactRepository>();
         services.AddSingleton<IFileValidator, FileValidator>();
         services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         services.AddSingleton<IUploadLimits, UploadLimitsAdapter>();
