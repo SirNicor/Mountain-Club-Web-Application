@@ -15,6 +15,8 @@ public interface IEventEquipmentRepository
 
     Task UpsertAsync(EventEquipment eventEquipment, CancellationToken ct = default);
 
+    Task<bool> ChangeRequiredAsync(int eventId, int equipmentId, int delta, CancellationToken ct = default);
+
     Task<bool> UpdateIssuedReturnedAsync(int eventId, int equipmentId, int issuedCount, int returnedCount, CancellationToken ct = default);
 
     Task<bool> DeleteAsync(int eventId, int equipmentId, CancellationToken ct = default);

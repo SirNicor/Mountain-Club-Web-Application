@@ -62,6 +62,8 @@ app.MapPublicArticleEndpoints();
 app.MapAdminArticleEndpoints();
 app.MapPublicAlbumEndpoints();
 app.MapAdminAlbumEndpoints();
+app.MapEquipmentEndpoints();
+app.MapAdminEquipmentEndpoints();
 app.MapOpenApi();
 
 app.Run();

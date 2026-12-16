@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Common;
@@ -14,5 +14,6 @@ public interface IEquipmentRepository
     Task<int> CreateAsync(Equipment equipment, CancellationToken ct = default);
     Task<bool> UpdateAsync(Equipment equipment, CancellationToken ct = default);
     Task<bool> ChangeAvailabilityAsync(int equipmentId, int delta, CancellationToken ct = default);
+    Task<IReadOnlyList<Equipment>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default);
     Task<bool> SetActiveAsync(int equipmentId, bool isActive, CancellationToken ct = default);
 }

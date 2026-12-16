@@ -61,6 +61,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddScoped<IPhotoAlbumRepository, PhotoAlbumRepository>();
         services.AddScoped<IPhotoRepository, PhotoRepository>();
+        services.AddScoped<IEquipmentRepository, EquipmentRepository>();
+        services.AddScoped<IEventEquipmentRepository, EventEquipmentRepository>();
         services.AddSingleton<IFileValidator, FileValidator>();
         services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         services.AddSingleton<IUploadLimits, UploadLimitsAdapter>();

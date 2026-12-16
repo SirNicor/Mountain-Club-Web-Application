@@ -14,7 +14,7 @@ public sealed class EquipmentSortFieldValidator : ISortFieldValidator<EquipmentS
         EquipmentSortField.Name => "eq.name",
         EquipmentSortField.Category => "eq.category",
         EquipmentSortField.Condition => "eq.condition",
-        EquipmentSortField.CreatedAt => "eq.created_at",
+        EquipmentSortField.CreatedAt => "eq.id",
         _ => "eq.name"
     };
 }
