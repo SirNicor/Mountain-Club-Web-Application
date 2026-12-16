@@ -444,3 +444,45 @@ verify-report.txt
 test-all-endpoints.ps1
 gate-*.ps1
 gate-*.csv
+
+# Bruno runtime environment (tokens)
+bruno/environments/*.bru
+!bruno/environments/*.example.bru
+
+# Smoke test artifacts
+/final-photo.jpg
+/smoke-*.jpg
+/test-*.jpg
+
+# User uploads (runtime)
+wwwroot/uploads/**
+!wwwroot/uploads/.gitkeep
+
+# Dev settings (connection strings)
+src/Api/appsettings.Development.json
+tools/MigrationCli/appsettings.Development.json
+
+# Coverage / CI
+coverage/
+
+# Final cleanup: temporary scripts and artifacts
+/src/setup.ps1
+/cleanup-final.ps1
+/audit-*.txt
+*.bak
+*.orig
+*.rej
+/gate-*.csv
+/coverage/
+
+# Bruno runtime environment
+/bruno/environments/local.bru
+!/bruno/environments/local.example.bru
+
+# Local dev settings
+/src/Api/appsettings.Development.json
+/tools/MigrationCli/appsettings.Development.json
+
+# Runtime uploads
+/wwwroot/uploads/**
+!/wwwroot/uploads/.gitkeep
