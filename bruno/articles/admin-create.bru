@@ -1,0 +1,25 @@
+meta {
+  name: Admin Create
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/admin/articles
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"title":"Bruno Article","content":"Content","sportCategoryId":1,"isGuestVisible":true,"metaDescription":null,"tagIds":[1]}
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

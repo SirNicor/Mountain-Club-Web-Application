@@ -1,0 +1,25 @@
+meta {
+  name: Set Roles
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/admin/users/2/roles
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"roleIds":[2,3]}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

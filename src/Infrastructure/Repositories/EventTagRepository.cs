@@ -32,9 +32,9 @@ public sealed class EventTagRepository : RepositoryBase, IEventTagRepository
 
             const string sql = @"
                 INSERT INTO public.event_tag (event_id, tag_id)
-                SELECT @eventId, unnest(@tagIds)
+                SELECT @eventId, unnest(string_to_array(@tagIds, ',')::int[])
                 ON CONFLICT (event_id, tag_id) DO NOTHING;";
-            await ExecuteAsync(sql, new { eventId, tagIds = ids }, ct);
+            await ExecuteAsync(sql, new { eventId, tagIds = string.Join(",", ids) }, ct);
         }
         catch (PostgresException ex)
         {

@@ -1,0 +1,25 @@
+meta {
+  name: Update User
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/admin/users/2
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"login":"instructor_test","email":"inst@example.com","phone":"+79990005566"}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

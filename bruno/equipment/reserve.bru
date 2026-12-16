@@ -1,0 +1,25 @@
+meta {
+  name: Reserve
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/equipment/reserve
+  body: json
+  auth: instructorToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"eventId":1,"equipmentId":1,"count":1}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

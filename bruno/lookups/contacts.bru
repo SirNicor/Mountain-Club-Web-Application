@@ -1,0 +1,17 @@
+meta {
+  name: Contacts
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/contacts
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

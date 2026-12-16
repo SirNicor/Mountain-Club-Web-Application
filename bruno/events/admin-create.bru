@@ -1,0 +1,25 @@
+meta {
+  name: Admin Create Event
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/admin/events
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"title":"Bruno Climb","description":"Desc","program":"Prog","preparation":"Prep","cancellationPolicy":"Policy","eventTypeId":1,"difficultyLevelId":1,"locationId":1,"eventDate":"2027-01-10T09:00:00Z","endDate":"2027-01-10T18:00:00Z","registrationDeadline":"2027-01-05T00:00:00Z","maxParticipants":10,"price":1000,"tagIds":[1]}
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

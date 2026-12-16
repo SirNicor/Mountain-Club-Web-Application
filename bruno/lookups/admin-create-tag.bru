@@ -1,0 +1,25 @@
+meta {
+  name: Admin Create Tag
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/admin/tags
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"name":"bruno-tag","slug":"bruno-tag","description":"Desc"}
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

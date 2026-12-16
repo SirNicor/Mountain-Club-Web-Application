@@ -1,0 +1,25 @@
+meta {
+  name: Create Registration
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/registrations
+  body: json
+  auth: instructorToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"eventId":1,"emergencyContactName":"EC","emergencyContactPhone":"+79990003344","medicalNotes":null,"additionalInfo":null}
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

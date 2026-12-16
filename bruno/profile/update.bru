@@ -1,0 +1,25 @@
+meta {
+  name: Update Profile
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/profile
+  body: json
+  auth: instructorToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"login":"instructor_test","email":"inst@example.com","phone":"+79990005566"}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

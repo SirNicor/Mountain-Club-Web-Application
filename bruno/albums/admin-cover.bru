@@ -1,0 +1,25 @@
+meta {
+  name: Admin Set Cover
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/albums/1/cover
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"photoId":1}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Admin Publish
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/articles/1/publish
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Admin Reorder
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/albums/1/photos/reorder
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"photoIds":[2,1]}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

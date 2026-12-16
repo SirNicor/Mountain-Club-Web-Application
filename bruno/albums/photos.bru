@@ -1,0 +1,17 @@
+meta {
+  name: Album Photos
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/albums/1/photos
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

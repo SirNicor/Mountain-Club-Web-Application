@@ -1,0 +1,26 @@
+meta {
+  name: Admin Upload Photo
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/admin/albums/1/photos
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:multipart-form {
+  description: Bruno photo
+  file: @file(./sample.jpg)
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

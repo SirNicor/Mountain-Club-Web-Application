@@ -1,0 +1,25 @@
+meta {
+  name: Admin Upsert Page
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/api/admin/pages/about
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"title":"About","content":"Content","metaDescription":null,"isPublished":true}
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

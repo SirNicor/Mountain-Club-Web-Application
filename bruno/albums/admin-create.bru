@@ -1,0 +1,25 @@
+meta {
+  name: Admin Create
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/admin/albums
+  body: json
+  auth: adminToken
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"title":"Bruno Album","description":"Desc","eventId":1,"isPublic":true}
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

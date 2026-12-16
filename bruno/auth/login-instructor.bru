@@ -1,0 +1,29 @@
+meta {
+  name: Login Instructor
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+{"loginOrEmail":"instructor_test","password":"Password1!"}
+}
+
+script:post-response {
+  const d = res.getBody(); if (d && d.accessToken) bru.setEnvVar("instructorToken", d.accessToken);
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
