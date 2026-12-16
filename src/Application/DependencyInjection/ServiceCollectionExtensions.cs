@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IUserApprovalService, UserApprovalService>();
+        services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAuditService, AuditService>();
 
         services.AddSingleton<EventMapper>();

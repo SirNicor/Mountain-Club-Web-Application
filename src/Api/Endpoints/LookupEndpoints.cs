@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Abstractions.Ports;
+using Domain.Abstractions.Repositories.Lookups;
 using Application.Abstractions.Services;
 using Domain.Constants;
 using Microsoft.AspNetCore.Builder;
@@ -13,6 +14,13 @@ public static class LookupEndpoints
 {
     public static WebApplication MapLookupEndpoints(this WebApplication app)
     {
+        app.MapGet("/api/roles", async (IRoleRepository roles, IPermissionChecker permissions, CancellationToken ct) =>
+        {
+            await permissions.EnsureAsync(RbacPages.Events, RbacActivities.List, ct);
+            var all = await roles.GetAllAsync(ct);
+            return Results.Ok(all.Select(r => new { id = r.Id, code = r.Code, name = r.Name }));
+        }).AllowAnonymous();
+
         app.MapGet("/api/tags", async (ILookupService service, IPermissionChecker permissions, CancellationToken ct) =>
         {
             await permissions.EnsureAsync(RbacPages.Events, RbacActivities.List, ct);

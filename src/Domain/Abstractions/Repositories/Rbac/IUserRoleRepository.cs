@@ -14,6 +14,8 @@ public interface IUserRoleRepository
     Task<bool> AssignAsync(int userId, int roleId, CancellationToken ct = default);
     Task<bool> RevokeAsync(int userId, int roleId, CancellationToken ct = default);
 
+    Task<int> CountActiveUsersWithRoleCodeAsync(string roleCode, CancellationToken ct = default);
+
     // A2.13: single JOIN query returning active role codes (eliminates N+1).
     Task<IReadOnlyList<string>> GetRoleCodesByUserIdAsync(int userId, CancellationToken ct = default);
 }
