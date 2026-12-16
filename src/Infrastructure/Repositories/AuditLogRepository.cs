@@ -45,6 +45,7 @@ public sealed class AuditLogRepository : RepositoryBase, IAuditLogRepository
 
         if (filter.UserId is int uid) { clauses.Add("al.user_id = @UserId"); p.Add("UserId", uid); }
         if (filter.EntityId is int eid) { clauses.Add("al.entity_id = @EntityId"); p.Add("EntityId", eid); }
+        if (filter.AuditLogId is int alid) { clauses.Add("al.id = @AuditLogId"); p.Add("AuditLogId", alid); }
         if (!string.IsNullOrWhiteSpace(filter.Action)) { clauses.Add("al.action = @Action"); p.Add("Action", filter.Action); }
         if (!string.IsNullOrWhiteSpace(filter.EntityType)) { clauses.Add("al.entity_type = @EntityType"); p.Add("EntityType", filter.EntityType); }
         if (filter.DateFrom is System.DateTime df) { clauses.Add("al.created_at >= @DateFrom"); p.Add("DateFrom", df); }

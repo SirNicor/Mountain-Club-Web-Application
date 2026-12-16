@@ -22,6 +22,8 @@ public sealed record AuditFilter : PagedRequest
 
     public int? EntityId { get; init; }
 
+    public int? AuditLogId { get; init; }
+
     public DateTime? DateFrom { get; init; }
 
     public DateTime? DateTo { get; init; }

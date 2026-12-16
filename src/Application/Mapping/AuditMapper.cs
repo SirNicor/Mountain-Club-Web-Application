@@ -6,6 +6,7 @@ namespace Application.Mapping;
 
 public sealed class AuditMapper
 {
-    public AuditLogDto ToDto(AuditLog log) =>
-        new(log.Id, log.UserId, log.EntityId, log.EntityType, log.Action, log.CreatedAt, log.IpAddress);
+    public AuditLogDto ToDto(AuditLog log, string? userLogin) => new AuditLogDto(
+        log.Id, log.UserId, userLogin, log.Action, log.EntityType, log.EntityId,
+        log.OldValues, log.NewValues, log.IpAddress, log.UserAgent, log.CreatedAt);
 }

@@ -67,6 +67,7 @@ app.MapAdminEquipmentEndpoints();
 app.MapLookupEndpoints();
 app.MapAdminLookupEndpoints();
 app.MapAdminUserEndpoints();
+app.MapAdminAuditEndpoints();
 app.MapProfileEndpoints();
 app.MapOpenApi();
 

@@ -6,8 +6,12 @@ namespace Application.Contracts.Audit;
 public sealed record AuditLogDto(
     int Id,
     int? UserId,
-    int? EntityId,
-    string EntityType,
+    string? UserLogin,
     string Action,
-    DateTime CreatedAt,
-    string? IpAddress);
+    string EntityType,
+    int? EntityId,
+    string? OldValues,
+    string? NewValues,
+    string? IpAddress,
+    string? UserAgent,
+    DateTime CreatedAt);
