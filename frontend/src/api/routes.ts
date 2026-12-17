@@ -34,5 +34,13 @@ export const ROUTES = {
     read: (id: number) => `/api/notifications/${id}/read`,
     readAll: '/api/notifications/read-all'
   },
+  adminEvents: {
+    create: '/api/admin/events',
+    update: (id: number) => `/api/admin/events/${id}`,
+    publish: (id: number) => `/api/admin/events/${id}/publish`,
+    unpublish: (id: number) => `/api/admin/events/${id}/unpublish`,
+    cancel: (id: number) => `/api/admin/events/${id}/cancel`,
+    remove: (id: number) => `/api/admin/events/${id}`
+  },
   admin: { approveUser: (id: number) => `/api/admin/users/${id}/approve` }
 }
