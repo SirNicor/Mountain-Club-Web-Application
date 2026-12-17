@@ -14,8 +14,8 @@ const routes: RouteRecordRaw[] = [
     { path: 'events/:id', name: 'event-details', component: () => import('@/views/EventDetailView.vue') },
     { path: 'media', name: 'media', component: StubView, props: { title: 'Медиа' } },
     { path: 'media/:id', name: 'media-details', component: StubView, props: (r) => ({ title: `Альбом #${r.params.id}` }) },
-    { path: 'glossary', name: 'glossary', component: StubView, props: { title: 'Снаряжение и теория' } },
-    { path: 'glossary/:slug', name: 'glossary-article', component: StubView, props: (r) => ({ title: `Статья: ${r.params.slug}` }) },
+    { path: 'glossary', name: 'glossary', component: () => import('@/views/GlossaryView.vue') },
+    { path: 'glossary/:slug', name: 'glossary-article', component: () => import('@/views/ArticleView.vue'), props: true },
     { path: 'login', name: 'login', component: () => import('@/views/LoginView.vue') },
     { path: 'register', name: 'register', component: () => import('@/views/RegisterView.vue') },
     { path: 'profile', name: 'profile', meta: { requiresAuth: true }, component: () => import('@/views/ProfileView.vue') }

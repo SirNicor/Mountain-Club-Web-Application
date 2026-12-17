@@ -18,11 +18,20 @@
   .reveal.is-visible { opacity: 1; transform: none; }
   .hero-rise { opacity: 0; animation: heroRise .7s cubic-bezier(.22,.61,.36,1) forwards; animation-delay: var(--d, 0ms); }
   .drift { animation: drift 16s ease-in-out infinite alternate; }
-  .static-content h1 { @apply text-[26px] leading-tight font-bold text-text; }
-  .static-content h2 { @apply mt-5 text-[19px] font-semibold text-text; }
-  .static-content p { @apply mt-3; }
-  .static-content ul { @apply mt-3 list-disc pl-5; }
+  .static-content h1 { @apply mt-6 text-[26px] leading-tight font-bold text-text; }
+  .static-content h2 { @apply mt-8 text-[22px] font-bold text-text; }
+  .static-content h3 { @apply mt-6 text-[18px] font-semibold text-text; }
+  .static-content h4 { @apply mt-4 text-[16px] font-semibold text-text; }
+  .static-content p { @apply mt-4 text-muted; }
+  .static-content ul { @apply mt-4 list-disc pl-5 text-muted; }
+  .static-content ol { @apply mt-4 list-decimal pl-5 text-muted; }
+  .static-content li { @apply mt-1; }
+  .static-content blockquote { @apply mt-4 rounded-card border-l-4 border-pine bg-band px-5 py-4 text-text; }
+  .static-content code { @apply rounded bg-black/5 px-1.5 py-0.5 text-[13px] text-pine; }
+  .static-content pre { @apply mt-4 overflow-x-auto rounded-card bg-black/5 p-4 text-[13px]; }
   .static-content a { @apply text-secondary underline underline-offset-4; }
+  .static-content table { @apply mt-4 w-full text-sm; }
+  .static-content th, .static-content td { @apply border border-black/10 px-3 py-2 text-left; }
 }
 @keyframes heroRise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 @keyframes drift { from { transform: translate3d(0,0,0) scale(1.02); } to { transform: translate3d(-1.5%,-1%,0) scale(1.06); } }
