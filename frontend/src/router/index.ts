@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
     { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
     { path: 'about', name: 'about', component: () => import('@/views/AboutView.vue') },
     { path: 'about/:direction', name: 'about-direction', component: () => import('@/views/AboutDirectionView.vue') },
-    { path: 'events', name: 'events', component: StubView, props: { title: 'События' } },
+    { path: 'events', name: 'events', component: () => import('@/views/EventsView.vue') },
     { path: 'events/:id', name: 'event-details', component: StubView, props: (r) => ({ title: `Событие #${r.params.id}` }) },
     { path: 'media', name: 'media', component: StubView, props: { title: 'Медиа' } },
     { path: 'media/:id', name: 'media-details', component: StubView, props: (r) => ({ title: `Альбом #${r.params.id}` }) },
