@@ -58,3 +58,23 @@ dotnet test tests/Unit/Unit.csproj
 - [docs/rbac.md](docs/rbac.md) — матрица RBAC (роли × страницы × активности)
 - [docs/endpoints.md](docs/endpoints.md) — каталог эндпоинтов
 - [docs/tz-delta.md](docs/tz-delta.md) — отклонения от ТЗ и долги
+## Фронтенд
+
+Исходники: frontend/ (Vue 3 + TS + Vite + Pinia + Tailwind).
+Сборка: cd frontend && npm install && npm run build, файлы попадают в src/Api/wwwroot/.
+
+Запуск в dev-режиме (с HMR):
+1. Backend: dotnet run --project src/Api --launch-profile https (порт 7063)
+2. Frontend: cd frontend && npm run dev (порт 5173, проксирует /api на backend)
+3. Открыть http://localhost:5173
+
+Запуск в prod-режиме (без отдельного dev-сервера):
+1. cd frontend && npm run build
+2. dotnet run --project src/Api --launch-profile https
+3. Открыть https://localhost:7063 (фронтенд раздаётся из wwwroot)
+
+Тестовые учётные записи:
+| Логин | Пароль | Роль |
+| --- | --- | --- |
+| admin_test | Password1! | Admin |
+| instructor_test | Password1! | Instructor |

@@ -42,6 +42,20 @@ var app = builder.Build();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// SPA fallback: всё, что не /api/* и не статический файл, возвращает index.html
+app.Use(async (ctx, next) =>
+{
+    await next();
+    if (ctx.Response.StatusCode == 404
+        && !ctx.Request.Path.StartsWithSegments("/api")
+        && !ctx.Request.Path.StartsWithSegments("/health")
+        && !ctx.Request.Path.StartsWithSegments("/profiler"))
+    {
+        ctx.Request.Path = "/index.html";
+        await next();
+    }
+});
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

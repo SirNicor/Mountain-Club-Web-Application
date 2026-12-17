@@ -1,0 +1,1 @@
+<template><div class="rounded-card border border-black/5 bg-surface p-6 shadow-sm"><slot /></div></template>

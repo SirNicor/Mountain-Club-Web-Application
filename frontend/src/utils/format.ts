@@ -1,0 +1,6 @@
+const df = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' })
+const dtf = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })
+const mf = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 })
+export const formatDate = (iso: string) => df.format(new Date(iso))
+export const formatDateTime = (iso: string) => dtf.format(new Date(iso))
+export const formatMoney = (rub: number) => mf.format(rub)
