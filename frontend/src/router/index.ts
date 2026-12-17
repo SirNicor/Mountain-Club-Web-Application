@@ -8,8 +8,8 @@ import StubView from '@/views/stub/StubView.vue'
 const routes: RouteRecordRaw[] = [
   { path: '/', component: PublicLayout, children: [
     { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
-    { path: 'about', name: 'about', component: StubView, props: { title: 'О клубе' } },
-    { path: 'about/:direction', name: 'about-direction', component: StubView, props: (r) => ({ title: `О клубе: ${r.params.direction}` }) },
+    { path: 'about', name: 'about', component: () => import('@/views/AboutView.vue') },
+    { path: 'about/:direction', name: 'about-direction', component: () => import('@/views/AboutDirectionView.vue') },
     { path: 'events', name: 'events', component: StubView, props: { title: 'События' } },
     { path: 'events/:id', name: 'event-details', component: StubView, props: (r) => ({ title: `Событие #${r.params.id}` }) },
     { path: 'media', name: 'media', component: StubView, props: { title: 'Медиа' } },
