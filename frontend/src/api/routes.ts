@@ -27,5 +27,12 @@ export const ROUTES = {
     sportCategories: '/api/sport-categories',
     page: (k: string) => `/api/pages/${k}`, contacts: '/api/contacts'
   },
+  profile: { me: '/api/profile' },
+  notifications: {
+    list: '/api/notifications',
+    unreadCount: '/api/notifications/unread-count',
+    read: (id: number) => `/api/notifications/${id}/read`,
+    readAll: '/api/notifications/read-all'
+  },
   admin: { approveUser: (id: number) => `/api/admin/users/${id}/approve` }
 }

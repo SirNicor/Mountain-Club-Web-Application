@@ -38,8 +38,6 @@ const sceneOf = (code: string) => {
   if (c.includes('mount') || c.includes('альп')) return 'ridge'
   return 'forest'
 }
-const paragraphs = computed(() =>
-  staticPage.page.value ? staticPage.page.value.content.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean) : [])
 
 async function resolve() {
   await refs.loadAll()
@@ -77,15 +75,14 @@ watch(param, resolve)
           <p class="mt-5 inline-flex rounded-control bg-band px-3 py-1.5 text-xs font-medium text-pine">
             {{ copy?.season ?? 'Сезон уточняется' }}
           </p>
-          <p v-if="category.mapUrl" class="mt-4 text-sm text-muted">Точка встречи уточняется у руководителя направления.</p>
         </div>
       </div>
 
       <section class="mt-16">
         <h2 class="reveal" data-reveal>Ближайшие события направления</h2>
         <div class="mt-8">
-          <div v-if="dir.failed"><ErrorState message="Не удалось загрузить события направления" @retry="dir.load" /></div>
-          <div v-else-if="!dir.pool" class="grid grid-cols-3 gap-6">
+          <div v-if="dir.failed.value"><ErrorState message="Не удалось загрузить события направления" @retry="dir.load" /></div>
+          <div v-else-if="!dir.pool.value" class="grid grid-cols-3 gap-6">
             <SkeletonBlock v-for="i in 3" :key="i" h="h-80" />
           </div>
           <EmptyState v-else-if="events.length === 0" title="Пока нет событий этого направления"
@@ -104,18 +101,15 @@ watch(param, resolve)
     </template>
 
     <template v-else-if="mode === 'static'">
-      <div v-if="staticPage.state === 'loading'" class="mt-8 flex flex-col gap-6">
+      <div v-if="staticPage.state.value === 'loading'" class="mt-8 flex flex-col gap-6">
         <SkeletonBlock h="h-12" />
         <SkeletonBlock h="h-48" />
       </div>
-      <EmptyState v-else-if="staticPage.state === 'empty'" title="Страница ещё не опубликована"
+      <EmptyState v-else-if="staticPage.state.value === 'empty'" title="Страница ещё не опубликована"
         text="Клуб готовит этот раздел. Загляните позже или напишите нам." />
-      <ErrorState v-else-if="staticPage.state === 'error'" message="Не удалось загрузить страницу" @retry="staticPage.load(param)" />
+      <ErrorState v-else-if="staticPage.state.value === 'error'" message="Не удалось загрузить страницу" @retry="staticPage.load(param)" />
       <article v-else class="reveal mt-8 max-w-3xl" data-reveal>
-        <h1>{{ staticPage.page.value?.title }}</h1>
-        <div class="mt-6 flex flex-col gap-4 text-muted">
-          <p v-for="(p, i) in paragraphs" :key="i">{{ p }}</p>
-        </div>
+        <div class="static-content text-muted" v-html="staticPage.page.value?.content" />
       </article>
     </template>
 

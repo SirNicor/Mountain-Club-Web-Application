@@ -44,11 +44,11 @@ const values = [
         <SceneArt variant="karelia" :seed="7" />
       </div>
       <div class="absolute inset-0 bg-gradient-to-r from-hero via-hero/85 to-hero/30" />
-      <div class="relative mx-auto max-w-6xl px-6 py-24 lg:py-28">
+      <div class="relative mx-auto max-w-6xl px-6 py-12 lg:py-16">
         <p class="hero-rise text-xs uppercase tracking-[0.2em] text-footertext" style="--d:0ms">Новочеркасск · клуб с 2014 года</p>
         <h1 class="hero-rise mt-6 max-w-3xl text-[56px] font-bold leading-[1.04]" style="--d:120ms">Жизнь начинается<br />вне тропы.</h1>
         <p class="hero-rise mt-6 max-w-xl text-lg text-footertext" style="--d:240ms">Идём в горы, открываем новые маршруты и находим своих. Вместе — дальше.</p>
-        <div class="hero-rise mt-10 flex flex-wrap items-center gap-4" style="--d:360ms">
+        <div class="hero-rise mt-8 flex flex-wrap items-center gap-4" style="--d:360ms">
           <RouterLink to="/events"
             class="inline-flex h-12 items-center gap-2 rounded-control bg-surface px-6 font-semibold text-pineDeep shadow-lg transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
             Записаться на мероприятие <span aria-hidden="true">↗</span>
@@ -58,7 +58,7 @@ const values = [
             Познакомиться с клубом <span aria-hidden="true">↗</span>
           </RouterLink>
         </div>
-        <div class="hero-rise mt-20 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-footertext/70" style="--d:480ms">
+        <div class="hero-rise mt-10 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-footertext/70" style="--d:480ms">
           <span>47°25′ N · 40°06′ E</span>
           <span>Карелия / осень 2026</span>
         </div>
@@ -66,15 +66,15 @@ const values = [
     </section>
 
     <section class="border-b border-black/5 bg-surface">
-      <div class="mx-auto grid max-w-6xl grid-cols-4 gap-6 px-6 py-10">
+      <div class="mx-auto grid max-w-6xl grid-cols-4 gap-6 px-6 py-6">
         <div v-for="(s, i) in stats" :key="s.label" class="reveal" data-reveal :style="{ '--d': `${i * 90}ms` }">
-          <p class="text-[40px] font-bold leading-none text-pine">{{ s.value }}</p>
+          <p class="text-[24px] font-bold leading-none text-pine">{{ s.value }}</p>
           <p class="mt-2 text-sm text-muted">{{ s.label }}</p>
         </div>
       </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-6 py-20">
+    <section class="mx-auto max-w-6xl px-6 py-12">
       <div class="grid grid-cols-2 items-center gap-12">
         <div class="reveal" data-reveal>
           <p class="text-xs uppercase tracking-[0.2em] text-pine">01 / Люди важнее вершин</p>
@@ -85,13 +85,13 @@ const values = [
             История и команда <span aria-hidden="true">↗</span>
           </RouterLink>
         </div>
-        <div class="reveal h-[320px] overflow-hidden rounded-card shadow-[0_18px_40px_rgba(18,59,44,0.12)]" data-reveal style="--d:150ms">
+        <div class="reveal h-[180px] overflow-hidden rounded-card shadow-[0_18px_40px_rgba(18,59,44,0.12)]" data-reveal style="--d:150ms">
           <SceneArt variant="team" :seed="3" />
         </div>
       </div>
     </section>
 
-    <section class="bg-band py-20">
+    <section class="bg-band py-12">
       <div class="mx-auto max-w-6xl px-6">
         <div class="reveal flex items-end justify-between gap-6" data-reveal>
           <div>
@@ -118,7 +118,7 @@ const values = [
       </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-6 py-20">
+    <section class="mx-auto max-w-6xl px-6 py-12">
       <div class="reveal" data-reveal>
         <p class="text-xs uppercase tracking-[0.2em] text-pine">03 / Найти своё</p>
         <h2 class="mt-4">Четыре пути к приключению</h2>
@@ -132,7 +132,7 @@ const values = [
         <div v-else class="grid grid-cols-4 gap-6">
           <RouterLink v-for="(c, i) in directions" :key="c.id" :to="`/about/${c.code}`"
             class="group reveal block" data-reveal :style="{ '--d': `${i * 100}ms` }">
-            <div class="h-40 overflow-hidden rounded-card shadow-sm">
+            <div class="h-32 overflow-hidden rounded-card shadow-sm">
               <SceneArt :variant="dirScene(c.code)" :seed="c.id"
                 class="h-full w-full transition-transform duration-500 group-hover:scale-105" />
             </div>
@@ -146,7 +146,7 @@ const values = [
       </div>
     </section>
 
-    <section class="bg-sand py-20">
+    <section class="bg-sand py-12">
       <div class="mx-auto max-w-6xl px-6">
         <div class="reveal flex items-end justify-between gap-6" data-reveal>
           <div>
@@ -173,12 +173,12 @@ const values = [
       </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-6 py-20">
+    <section class="mx-auto max-w-6xl px-6 py-12">
       <div class="reveal" data-reveal>
         <p class="text-xs uppercase tracking-[0.2em] text-pine">05 / Как мы идём</p>
         <h2 class="mt-4">Приключения без лишнего риска</h2>
       </div>
-      <div class="mt-10 grid grid-cols-3 gap-10">
+      <div class="mt-6 grid grid-cols-3 gap-10">
         <div v-for="(v, i) in values" :key="v.title" class="reveal border-t border-muted/30 pt-6" data-reveal :style="{ '--d': `${i * 120}ms` }">
           <svg viewBox="0 0 24 24" class="h-7 w-7 text-pine" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path v-for="(d, j) in v.paths" :key="j" :d="d" />
@@ -189,7 +189,7 @@ const values = [
       </div>
     </section>
 
-    <section class="bg-mist py-20">
+    <section class="bg-mist py-12">
       <div class="mx-auto grid max-w-6xl grid-cols-2 items-center gap-12 px-6">
         <div class="reveal" data-reveal>
           <p class="text-xs uppercase tracking-[0.2em] text-pine">06 / Учимся вместе</p>
@@ -200,21 +200,21 @@ const values = [
             Читать в библиотеке <span aria-hidden="true">↗</span>
           </RouterLink>
         </div>
-        <div class="reveal h-[280px] overflow-hidden rounded-card shadow-[0_18px_40px_rgba(18,59,44,0.12)]" data-reveal style="--d:150ms">
+        <div class="reveal h-[160px] overflow-hidden rounded-card shadow-[0_18px_40px_rgba(18,59,44,0.12)]" data-reveal style="--d:150ms">
           <SceneArt variant="backpack" :seed="5" />
         </div>
       </div>
     </section>
 
-    <section class="mx-auto max-w-4xl px-6 py-24">
+    <section class="mx-auto max-w-4xl px-6 py-12">
       <div class="reveal" data-reveal>
         <p class="text-xs uppercase tracking-[0.2em] text-pine">07 / Свои люди</p>
-        <blockquote class="mt-6 text-[32px] font-semibold leading-snug">«Я пришла в свой первый поход одна. Вернулась с друзьями и планами на следующую вершину.»</blockquote>
+        <blockquote class="mt-6 text-[22px] font-semibold leading-snug">«Я пришла в свой первый поход одна. Вернулась с друзьями и планами на следующую вершину.»</blockquote>
         <p class="mt-6 text-sm text-muted">Анна Морозова · участница клуба с 2023 года · 8 маршрутов</p>
       </div>
     </section>
 
-    <section class="bg-gradient-to-br from-pineDeep via-pine to-pineBright py-20 text-white">
+    <section class="bg-gradient-to-br from-pineDeep via-pine to-pineBright py-12 text-white">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-10 px-6">
         <div class="reveal" data-reveal>
           <p class="text-xs uppercase tracking-[0.2em] text-footertext">08 / Начнём с знакомства</p>

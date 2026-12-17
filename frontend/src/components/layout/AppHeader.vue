@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { useRoute, RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { hasAnyAdminRole } from '@/constants/rbac'
 import LogoMark from './LogoMark.vue'
 import ProfileMenu from './ProfileMenu.vue'
+
 const auth = useAuthStore()
+const route = useRoute()
 const scrolled = ref(false)
 const onScroll = () => { scrolled.value = window.scrollY > 8 }
 onMounted(() => { onScroll(); window.addEventListener('scroll', onScroll, { passive: true }) })
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+
 const nav = [
   { to: '/', label: 'Главная' },
   { to: '/about', label: 'О клубе' },
@@ -17,6 +20,9 @@ const nav = [
   { to: '/media', label: 'Медиа' },
   { to: '/glossary', label: 'Снаряжение и теория' }
 ]
+
+const isActive = (to: string) =>
+  to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/')
 </script>
 <template>
   <header class="sticky top-0 z-50 border-b transition-all duration-300"
@@ -28,8 +34,11 @@ const nav = [
       </RouterLink>
       <nav aria-label="Основная навигация" class="flex items-center gap-7">
         <RouterLink v-for="it in nav" :key="it.to" :to="it.to"
-          class="border-b-2 border-transparent pb-1 text-[15px] text-text hover:text-pine"
-          active-class="!border-pine !text-pine font-medium">{{ it.label }}</RouterLink>
+          :aria-current="isActive(it.to) ? 'page' : undefined"
+          class="border-b-2 pb-1 text-[15px] transition-colors"
+          :class="isActive(it.to) ? 'border-pine font-medium text-pine' : 'border-transparent text-text hover:text-pine'">
+          {{ it.label }}
+        </RouterLink>
       </nav>
       <ProfileMenu v-if="auth.accessToken" :has-admin="hasAnyAdminRole(auth.roles)" />
       <RouterLink v-else to="/login"

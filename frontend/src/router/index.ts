@@ -11,14 +11,14 @@ const routes: RouteRecordRaw[] = [
     { path: 'about', name: 'about', component: () => import('@/views/AboutView.vue') },
     { path: 'about/:direction', name: 'about-direction', component: () => import('@/views/AboutDirectionView.vue') },
     { path: 'events', name: 'events', component: () => import('@/views/EventsView.vue') },
-    { path: 'events/:id', name: 'event-details', component: StubView, props: (r) => ({ title: `Событие #${r.params.id}` }) },
+    { path: 'events/:id', name: 'event-details', component: () => import('@/views/EventDetailView.vue') },
     { path: 'media', name: 'media', component: StubView, props: { title: 'Медиа' } },
     { path: 'media/:id', name: 'media-details', component: StubView, props: (r) => ({ title: `Альбом #${r.params.id}` }) },
     { path: 'glossary', name: 'glossary', component: StubView, props: { title: 'Снаряжение и теория' } },
     { path: 'glossary/:slug', name: 'glossary-article', component: StubView, props: (r) => ({ title: `Статья: ${r.params.slug}` }) },
     { path: 'login', name: 'login', component: () => import('@/views/LoginView.vue') },
     { path: 'register', name: 'register', component: () => import('@/views/RegisterView.vue') },
-    { path: 'profile', name: 'profile', meta: { requiresAuth: true }, component: StubView, props: { title: 'Личный кабинет' } }
+    { path: 'profile', name: 'profile', meta: { requiresAuth: true }, component: () => import('@/views/ProfileView.vue') }
   ]},
   { path: '/admin', component: AdminLayout, meta: { requiresAuth: true }, children: [
     { path: '', name: 'admin-index', redirect: () => {
@@ -41,7 +41,15 @@ const routes: RouteRecordRaw[] = [
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') }
 ]
 
-export const router = createRouter({ history: createWebHistory(), routes })
+export const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0, left: 0, behavior: 'instant' }
+  }
+})
 router.beforeEach((to) => {
   const auth = useAuthStore()
   if (to.matched.some((m) => m.meta.requiresAuth) && !auth.accessToken)

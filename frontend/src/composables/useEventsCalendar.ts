@@ -20,9 +20,16 @@ export interface CalendarQuery {
 
 export const EVENTS_PAGE_SIZE = 12
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10)
-const today = () => isoDay(new Date())
-const yesterday = () => isoDay(new Date(Date.now() - 86400000))
+const startOfTodayUtc = () => {
+  const d = new Date()
+  d.setUTCHours(0, 0, 0, 0)
+  return d
+}
+const todayBound = () => startOfTodayUtc().toISOString()
+const yesterdayBound = () => new Date(startOfTodayUtc().getTime() - 1).toISOString()
+const fromBound = (day: string) => `${day}T00:00:00.000Z`
+const toBound = (day: string) => `${day}T23:59:59.999Z`
+
 const SORT_VALUES: number[] = [
   EventSortField.EventDate, EventSortField.Title, EventSortField.Price,
   EventSortField.DifficultyLevel, EventSortField.CreatedAt
@@ -82,10 +89,16 @@ export function useEventsCalendar() {
   let searchTimer: number | undefined
 
   const buildFilter = (s: CalendarQuery): EventFilter => {
-    const t = today()
-    const y = yesterday()
-    const dateFrom = s.tab === 'upcoming' ? (s.dateFrom && s.dateFrom > t ? s.dateFrom : t) : (s.dateFrom || undefined)
-    const dateTo = s.tab === 'past' ? (s.dateTo && s.dateTo < y ? s.dateTo : y) : (s.dateTo || undefined)
+    const t = todayBound()
+    const y = yesterdayBound()
+    const userFrom = s.dateFrom ? fromBound(s.dateFrom) : ''
+    const userTo = s.dateTo ? toBound(s.dateTo) : ''
+    const dateFrom = s.tab === 'upcoming'
+      ? (userFrom && userFrom > t ? userFrom : t)
+      : (userFrom || undefined)
+    const dateTo = s.tab === 'past'
+      ? (userTo && userTo < y ? userTo : y)
+      : (userTo || undefined)
     return {
       page: s.page,
       pageSize: EVENTS_PAGE_SIZE,
@@ -115,8 +128,8 @@ export function useEventsCalendar() {
   async function loadCounts() {
     try {
       const [u, p] = await Promise.all([
-        eventsApi.list({ page: 1, pageSize: 1, dateFrom: today() }),
-        eventsApi.list({ page: 1, pageSize: 1, dateTo: yesterday() })
+        eventsApi.list({ page: 1, pageSize: 1, dateFrom: todayBound() }),
+        eventsApi.list({ page: 1, pageSize: 1, dateTo: yesterdayBound() })
       ])
       counts.value = { upcoming: u.data.totalCount, past: p.data.totalCount }
     } catch {

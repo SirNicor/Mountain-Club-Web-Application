@@ -58,8 +58,13 @@ public sealed class EventRepository : RepositoryBase, IEventRepository
 
     public async Task<IReadOnlyList<Event>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default)
     {
-        var sql = $"SELECT {Columns} {Joins} WHERE e.id = ANY(@ids);";
-        return await QueryListAsync<Event>(sql, new { ids = ids.ToArray() }, ct);
+        var list = ids.Distinct().ToList();
+        if (list.Count == 0) return Array.Empty<Event>();
+        var ps = new Dapper.DynamicParameters();
+        var parts = new List<string>(list.Count);
+        for (var i = 0; i < list.Count; i++) { ps.Add($"p{i}", list[i]); parts.Add($"@p{i}"); }
+        var sql = $"SELECT {Columns} {Joins} WHERE e.id IN ({string.Join(",", parts)});";
+        return await QueryListAsync<Event>(sql, ps, ct);
     }
 
     public async Task<PagedResult<Event>> GetPagedAsync(EventFilter filter, CancellationToken ct = default)
