@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { SortDirection } from '@/api/types'
-defineProps<{
+withDefaults(defineProps<{
   field: string
   direction: SortDirection
   options: { value: string; label: string }[]
-}>()
+  id?: string
+}>(), { id: 'sort-field' })
 defineEmits<{
   'update:field': [v: string]
   'update:direction': [v: SortDirection]
@@ -12,9 +13,9 @@ defineEmits<{
 </script>
 <template>
   <div class="flex items-center gap-2">
-    <label for="sort-field" class="text-sm text-muted">Сортировка</label>
+    <label :for="id" class="text-sm text-muted">Сортировка</label>
     <select
-      id="sort-field"
+      :id="id"
       :value="field"
       class="h-9 rounded-control border border-muted/40 bg-surface px-2 text-sm"
       @change="$emit('update:field', ($event.target as HTMLSelectElement).value)"

@@ -1,5 +1,6 @@
 import client from './client'
 import { ROUTES } from './routes'
+import { EVENT_STATUS_SEED } from './mocks/eventStatuses'
 import type { ClubContactDto, DifficultyLevelDto, EventTypeDto, LocationDto, PageContentDto, RoleLookupDto, SportCategoryDto, TagDto } from './types'
 export const lookupsApi = {
   roles: () => client.get<RoleLookupDto[]>(ROUTES.lookups.roles),
@@ -10,5 +11,7 @@ export const lookupsApi = {
   difficultyLevels: () => client.get<DifficultyLevelDto[]>(ROUTES.lookups.difficultyLevels),
   sportCategories: () => client.get<SportCategoryDto[]>(ROUTES.lookups.sportCategories),
   page: (k: string) => client.get<PageContentDto>(ROUTES.lookups.page(k)),
-  contacts: () => client.get<ClubContactDto[]>(ROUTES.lookups.contacts)
+  contacts: () => client.get<ClubContactDto[]>(ROUTES.lookups.contacts),
+  // MOCK: удалить после готовности backend
+  eventStatuses: () => Promise.resolve({ data: EVENT_STATUS_SEED })
 }

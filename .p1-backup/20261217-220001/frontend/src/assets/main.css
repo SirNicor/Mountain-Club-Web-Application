@@ -1,0 +1,8 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base {
+  body { @apply bg-bg text-text font-sans antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-pine ring-offset-2 ring-offset-bg; }
+  h1 { @apply text-[40px] leading-tight font-bold; }
+  h2 { @apply text-[32px] leading-tight font-bold; }
+  h3 { @apply text-[24px] leading-normal font-semibold; }
+}

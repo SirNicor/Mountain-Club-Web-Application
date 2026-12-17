@@ -4,10 +4,10 @@ import { resolve } from 'node:path'
 
 export default defineConfig({
   plugins: [vue()],
-  base: './',
+  base: '/',
   build: {
     outDir: resolve(__dirname, '../src/Api/wwwroot'),
-    emptyOutDir: true,
+    emptyOutDir: false,
     rollupOptions: {
       output: {
         manualChunks: { vendor: ['vue', 'vue-router', 'pinia', 'axios'] }

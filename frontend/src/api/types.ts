@@ -63,4 +63,11 @@ export interface ArticleDto { id: number; title: string; slug: string; content: 
 export interface PhotoAlbumDto { id: number; title: string; description: string; eventId?: number; uploadDate: string; isPublished: boolean; isPublic: boolean; photosCount: number; coverPhotoUrl?: string; createdByName?: string }
 export interface PhotoDto { id: number; albumId: number; fileUrl: string; thumbnailUrl?: string; fileName: string; fileType: string; fileSize: number; width: number; height: number; sortOrder: number; isCover: boolean; description: string; uploadDate: string; uploadedByUserId: number }
 export interface EquipmentDto { id: number; name: string; category: string; description: string; condition: string; imageUrl?: string; rentalPricePerDay: number; totalCount: number; availableCount: number; isActive: boolean }
-export interface NotificationDto { id: number; title: string; message: string; isRead: boolean; createdAtUtc: string; link: string | null }
+export interface EventEquipmentDto {
+  eventId: number; equipmentId: number; equipmentName: string
+  requiredCount: number; issuedCount: number; returnedCount: number; notes?: string
+}
+export interface NotificationDto {
+  id: number; userId: number; title: string; message: string; type: string
+  actionUrl?: string; isRead: boolean; readAt?: string; createdAt: string
+}

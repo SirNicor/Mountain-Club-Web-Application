@@ -21,6 +21,12 @@ const routes: RouteRecordRaw[] = [
     { path: 'profile', name: 'profile', meta: { requiresAuth: true }, component: StubView, props: { title: 'Личный кабинет' } }
   ]},
   { path: '/admin', component: AdminLayout, meta: { requiresAuth: true }, children: [
+    { path: '', name: 'admin-index', redirect: () => {
+      const auth = useAuthStore()
+      if (!auth.accessToken) return { name: 'login', query: { redirect: '/admin' } }
+      const first = Object.entries(ADMIN_PAGE_ROLES).find(([, roles]) => roles.some((r) => auth.roles.includes(r)))
+      return first ? `/${first[0]}` : { name: 'forbidden' }
+    } },
     { path: 'events', name: 'admin-events', meta: { adminPage: 'admin/events' }, component: StubView, props: { title: 'Админ: события' } },
     { path: 'events/:id/edit', name: 'admin-event-edit', meta: { adminPage: 'admin/events' }, component: StubView, props: (r) => ({ title: `Админ: событие #${r.params.id}` }) },
     { path: 'events/:id/registrations', name: 'admin-event-registrations', meta: { adminPage: 'admin/events' }, component: StubView, props: (r) => ({ title: `Админ: заявки события #${r.params.id}` }) },

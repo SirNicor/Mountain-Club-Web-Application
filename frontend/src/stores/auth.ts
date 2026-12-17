@@ -19,9 +19,9 @@ export const useAuthStore = defineStore('auth', () => {
   function clear() { user.value = null; accessToken.value = null; expiresAtUtc.value = null; roles.value = [] }
   async function login(req: LoginRequest) { const { data } = await authApi.login(req); setAuth(data) }
   async function register(req: RegisterUserRequest) {
-    await authApi.register(req)
-    await login({ loginOrEmail: req.login, password: req.password })
+    const { data } = await authApi.register(req)
+    return data
   }
-  async function logout() { clear(); try { await authApi.logout() } catch { /* */ } }
+  async function logout() { clear(); await authApi.logout().catch(() => undefined) }
   return { user, accessToken, expiresAtUtc, roles, setAuth, clear, login, register, logout }
 })

@@ -1,18 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { lookupsApi } from '@/api/lookups'
+import { useClubContacts } from '@/composables/useClubContacts'
 import type { ClubContactDto } from '@/api/types'
 import LogoMark from './LogoMark.vue'
-const contacts = ref<ClubContactDto[] | null>(null)
-const failed = ref(false)
-async function load() {
-  failed.value = false
-  try {
-    const { data } = await lookupsApi.contacts()
-    contacts.value = data.filter((c) => c.isPublic && c.isActive).sort((a, b) => a.displayOrder - b.displayOrder)
-  } catch { failed.value = true }
-}
+const { contacts, failed, load } = useClubContacts()
 function hrefOf(c: ClubContactDto): string | null {
   if (c.value.startsWith('http')) return c.value
   if (c.value.includes('@')) return `mailto:${c.value}`

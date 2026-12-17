@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { hasAnyAdminRole } from '@/constants/rbac'
 import LogoMark from './LogoMark.vue'
 import ProfileMenu from './ProfileMenu.vue'
 const auth = useAuthStore()
+const scrolled = ref(false)
+const onScroll = () => { scrolled.value = window.scrollY > 8 }
+onMounted(() => { onScroll(); window.addEventListener('scroll', onScroll, { passive: true }) })
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 const nav = [
   { to: '/', label: 'Главная' },
   { to: '/about', label: 'О клубе' },
@@ -14,7 +19,8 @@ const nav = [
 ]
 </script>
 <template>
-  <header class="border-b border-black/5 bg-headerbg">
+  <header class="sticky top-0 z-50 border-b transition-all duration-300"
+    :class="scrolled ? 'border-black/10 bg-headerbg/90 shadow-[0_10px_30px_rgba(18,59,44,0.08)] backdrop-blur-md' : 'border-black/5 bg-headerbg'">
     <div class="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-6">
       <RouterLink to="/" class="flex items-center gap-3 text-pine">
         <LogoMark />
@@ -27,7 +33,7 @@ const nav = [
       </nav>
       <ProfileMenu v-if="auth.accessToken" :has-admin="hasAnyAdminRole(auth.roles)" />
       <RouterLink v-else to="/login"
-        class="inline-flex items-center gap-2 rounded-control border border-pine/30 bg-surface/60 px-5 py-3 font-semibold text-pine hover:bg-pine/10">
+        class="inline-flex items-center gap-2 rounded-control border border-pine/30 bg-surface/60 px-5 py-3 font-semibold text-pine transition-colors hover:bg-pine/10">
         Войти в клуб <span aria-hidden="true">↗</span>
       </RouterLink>
     </div>

@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { errorStatus } from '@/api/client'
+import { errorStatus, errorMessage } from '@/api/client'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -14,7 +14,7 @@ const submitting = ref(false)
 function validate(): boolean {
   errors.value = {}
   if (!loginOrEmail.value.trim()) errors.value.loginOrEmail = 'Укажите логин или email'
-  if (password.value.length < 6) errors.value.password = 'Минимум 6 символов'
+  if (!password.value) errors.value.password = 'Укажите пароль'
   return Object.keys(errors.value).length === 0
 }
 async function submit() {
@@ -25,7 +25,8 @@ async function submit() {
     const r = typeof route.query.redirect === 'string' ? route.query.redirect : '/profile'
     await router.push(r)
   } catch (e) {
-    errors.value.form = errorStatus(e) === 401 ? 'Неверный логин или пароль' : 'Ошибка входа. Попробуйте позже.'
+    const s = errorStatus(e)
+    errors.value.form = s !== null && s < 500 ? errorMessage(e) : 'Ошибка входа. Попробуйте позже.'
   } finally { submitting.value = false }
 }
 </script>

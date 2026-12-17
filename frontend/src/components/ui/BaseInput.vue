@@ -11,6 +11,7 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
       {{ label }} <span v-if="required" class="text-accent">*</span>
     </label>
     <input :id="id" :type="type" :value="modelValue" :placeholder="placeholder"
+      :required="required" :aria-required="required || undefined"
       :aria-invalid="!!error" :aria-describedby="error ? `${id}-error` : undefined"
       class="h-10 rounded-control border border-muted/40 bg-surface px-3 text-base focus-visible:ring-2 focus-visible:ring-pine"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)" />

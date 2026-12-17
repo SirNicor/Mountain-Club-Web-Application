@@ -1,8 +1,28 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 @layer base {
+  html { scroll-behavior: smooth; }
   body { @apply bg-bg text-text font-sans antialiased; }
   :focus-visible { @apply outline-none ring-2 ring-pine ring-offset-2 ring-offset-bg; }
   h1 { @apply text-[40px] leading-tight font-bold; }
   h2 { @apply text-[32px] leading-tight font-bold; }
   h3 { @apply text-[24px] leading-normal font-semibold; }
+  ::selection { background: #1D5C3F; color: #F8F7F4; }
+  * { scrollbar-width: thin; scrollbar-color: #1D5C3F #E8EFE7; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: #E8EFE7; }
+  *::-webkit-scrollbar-thumb { background: #1D5C3F; border-radius: 8px; border: 2px solid #E8EFE7; }
+  *::-webkit-scrollbar-thumb:hover { background: #2E7D5B; }
+}
+@layer utilities {
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.22,.61,.36,1), transform .7s cubic-bezier(.22,.61,.36,1); transition-delay: var(--d, 0ms); }
+  .reveal.is-visible { opacity: 1; transform: none; }
+  .hero-rise { opacity: 0; animation: heroRise .9s cubic-bezier(.22,.61,.36,1) forwards; animation-delay: var(--d, 0ms); }
+  .drift { animation: drift 16s ease-in-out infinite alternate; }
+}
+@keyframes heroRise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: translate3d(0,0,0) scale(1.02); } to { transform: translate3d(-1.5%,-1%,0) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .hero-rise { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  .drift { animation: none !important; }
 }

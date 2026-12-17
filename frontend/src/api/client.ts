@@ -3,8 +3,10 @@ import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { ROUTES } from './routes'
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true
 })
@@ -40,15 +42,15 @@ apiClient.interceptors.response.use(
       if (silentDisabled()) { await forceLogout('Сессия истекла, войдите снова'); return Promise.reject(error) }
       if (!orig._retry) {
         orig._retry = true
-        try {
-          const { data } = await axios.post<import('./types').TokenResponseDto>(
-            `${import.meta.env.VITE_API_BASE_URL}${ROUTES.auth.refresh}`, null, { withCredentials: true })
-          if (data.accessToken) {
-            useAuthStore().setAuth(data)
-            orig.headers.Authorization = `Bearer ${data.accessToken}`
-            return apiClient(orig)
-          }
-        } catch { /* */ }
+        const data = await axios
+          .post<import('./types').TokenResponseDto>(`${BASE_URL}${ROUTES.auth.refresh}`, null, { withCredentials: true })
+          .then((r) => r.data)
+          .catch(() => null)
+        if (data?.accessToken) {
+          useAuthStore().setAuth(data)
+          orig.headers.Authorization = `Bearer ${data.accessToken}`
+          return apiClient(orig)
+        }
         await forceLogout('Сессия истекла, войдите снова')
         return Promise.reject(error)
       }
@@ -59,10 +61,23 @@ apiClient.interceptors.response.use(
 )
 
 export const errorStatus = (e: unknown) => axios.isAxiosError(e) ? e.response?.status ?? null : null
+
+interface ProblemDetails {
+  title?: string
+  detail?: string
+  errors?: Record<string, string[]>
+}
+const problemOf = (e: unknown): ProblemDetails | null =>
+  axios.isAxiosError(e) ? ((e.response?.data as ProblemDetails | undefined) ?? null) : null
+
+export const errorFieldErrors = (e: unknown): Record<string, string[]> | null =>
+  problemOf(e)?.errors ?? null
+
 export const errorMessage = (e: unknown): string => {
   if (axios.isAxiosError(e)) {
-    const d = e.response?.data as { title?: string; message?: string } | undefined
-    return d?.title ?? d?.message ?? e.message
+    const p = problemOf(e)
+    const firstFieldError = p?.errors ? Object.values(p.errors)[0]?.[0] : undefined
+    return firstFieldError ?? p?.detail ?? p?.title ?? e.message
   }
   return e instanceof Error ? e.message : 'Неизвестная ошибка'
 }
