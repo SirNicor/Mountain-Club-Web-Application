@@ -6,6 +6,7 @@ import { useReferencesStore } from '@/stores/references'
 import { useUiStore } from '@/stores/ui'
 import { formatDate } from '@/utils/format'
 import { computed } from 'vue'
+import EntityImageManager from '@/components/media/EntityImageManager.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -83,6 +84,8 @@ onBeforeRouteLeave((_to, _from, next) => {
           <p class="mt-1 text-[12px] text-muted">Поддерживается разметка HTML: абзацы, заголовки H2/H3, списки, ссылки.</p>
           <p v-if="errors.content" class="mt-1 text-[13px] text-[#C62828]">{{ errors.content }}</p>
         </div>
+
+        <EntityImageManager v-if="articleId !== null" kind="article" :entity-id="articleId" />
 
         <div>
           <label for="ar-meta" class="block text-sm font-medium text-text">Meta description</label>

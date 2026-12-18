@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<LookupMapper>();
         services.AddScoped<IAlbumService, AlbumService>();
         services.AddScoped<IPhotoService, PhotoService>();
+        services.AddScoped<IEntityImageService, EntityImageService>();
         services.AddScoped<IEquipmentService, EquipmentService>();
         services.AddScoped<ILookupService, LookupService>();
 

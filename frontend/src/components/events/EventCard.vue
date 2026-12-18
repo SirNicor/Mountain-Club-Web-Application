@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { EventDto } from '@/api/types'
 import { useReferencesStore } from '@/stores/references'
 import { difficultyColor } from '@/constants/ui'
 import { formatDate, formatMoney } from '@/utils/format'
+import { entityImagesApi } from '@/api/entityImages'
+import { resolveMediaUrl } from '@/utils/media'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import SceneArt from '@/components/art/SceneArt.vue'
 
@@ -20,24 +22,41 @@ const fill = computed(() => props.event.maxParticipants > 0
   ? Math.min(100, Math.round((props.event.currentParticipants / props.event.maxParticipants) * 100))
   : 0)
 const priceLabel = computed(() => props.event.price === 0 ? 'Бесплатно' : formatMoney(props.event.price))
+const SCENES: Record<string, string> = {
+  Hike: 'forest', Climb: 'ridge', Training: 'cliff', Competition: 'map', Lecture: 'backpack'
+}
 const scene = computed(() => {
-  const code = (refs.eventTypes.find((t) => t.id === props.event.eventTypeId)?.code ?? '').toLowerCase()
-  if (code.includes('climb') || code.includes('скало')) return 'cliff'
-  if (code.includes('orienteer') || code.includes('ориент')) return 'map'
-  if (code.includes('mount') || code.includes('альп')) return 'ridge'
-  if (code.includes('hike') || code.includes('туризм') || code.includes('поход')) return 'forest'
-  return 'karelia'
+  const code = refs.eventTypes.find((t) => t.id === props.event.eventTypeId)?.code ?? ''
+  return SCENES[code] ?? 'karelia'
 })
+
+const entityCover = ref<string | null>(null)
+onMounted(async () => {
+  try {
+    const { data } = await entityImagesApi.getEventCover(props.event.id)
+    entityCover.value = resolveMediaUrl(data.fileUrl) ?? data.fileUrl
+  } catch {
+    entityCover.value = null
+  }
+})
+const coverSrc = computed(() => {
+  if (entityCover.value) return entityCover.value
+  if (props.cover) return resolveMediaUrl(props.cover) ?? props.cover
+  return null
+})
+const imgFailed = ref(false)
+watch(coverSrc, () => { imgFailed.value = false })
 </script>
 <template>
   <RouterLink :to="`/events/${event.id}`"
     class="group relative flex flex-col overflow-hidden rounded-card border border-black/5 bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(18,59,44,0.14)] focus-visible:ring-2 focus-visible:ring-pine"
     :class="past ? 'opacity-80 hover:opacity-100' : ''">
     <div class="relative h-44 overflow-hidden" :class="past ? 'saturate-[.35]' : ''">
-      <img v-if="cover" :src="cover" :alt="event.title" loading="lazy"
-        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-      <SceneArt v-else :variant="scene" :seed="event.id"
+      <SceneArt :variant="scene" :seed="event.id"
         class="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
+      <img v-if="coverSrc && !imgFailed" :src="coverSrc" :alt="event.title" loading="lazy"
+        @error="imgFailed = true"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
       <div v-if="past" class="absolute inset-0 bg-bg/30" />
       <BaseBadge v-if="difficulty" :color="badgeColor" :label="difficulty.name"
         class="absolute left-3 top-3 shadow-sm" />
@@ -56,7 +75,6 @@ const scene = computed(() => {
         <div class="flex items-center justify-between text-xs text-muted">
           <span>{{ event.currentParticipants }} / {{ event.maxParticipants }} записаны</span>
           <span v-if="!past && event.isRegistrationOpen && freeSlots > 0" class="font-medium text-pine">{{ freeSlots }} мест свободно</span>
-          <span v-else-if="event.isCancelled" class="text-accent">Отменено</span>
           <span v-else-if="past">Завершено</span>
           <span v-else class="text-accent">Мест нет</span>
         </div>

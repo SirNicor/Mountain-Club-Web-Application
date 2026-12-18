@@ -42,6 +42,14 @@ export const ROUTES = {
     cancel: (id: number) => `/api/admin/events/${id}/cancel`,
     remove: (id: number) => `/api/admin/events/${id}`
   },
+  entityImages: {
+    articleCover: (id: number) => `/api/articles/${id}/cover`,
+    eventCover: (id: number) => `/api/events/${id}/cover`,
+    articleCoverUpload: (id: number) => `/api/admin/articles/${id}/cover`,
+    eventCoverUpload: (id: number) => `/api/admin/events/${id}/cover`,
+    articleCoverDelete: (id: number) => `/api/admin/articles/${id}/cover`,
+    eventCoverDelete: (id: number) => `/api/admin/events/${id}/cover`
+  },
   admin: { approveUser: (id: number) => `/api/admin/users/${id}/approve` },
   adminEventEditor: {
     create: '/api/admin/events',

@@ -492,3 +492,5 @@ coverage/
 src/Api/wwwroot/
 !src/Api/wwwroot/.gitkeep
 !frontend/.env.example
+about.jpg
+main.jpg

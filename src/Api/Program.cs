@@ -63,6 +63,7 @@ app.MapPublicArticleEndpoints();
 app.MapAdminArticleEndpoints();
 app.MapPublicAlbumEndpoints();
 app.MapAdminAlbumEndpoints();
+app.MapEntityImageEndpoints();
 app.MapEquipmentEndpoints();
 app.MapAdminEquipmentEndpoints();
 app.MapLookupEndpoints();

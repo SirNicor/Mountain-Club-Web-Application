@@ -61,6 +61,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddScoped<IPhotoAlbumRepository, PhotoAlbumRepository>();
         services.AddScoped<IPhotoRepository, PhotoRepository>();
+        services.AddScoped<Domain.Abstractions.Repositories.Content.IArticleImageRepository, ArticleImageRepository>();
+        services.AddScoped<Domain.Abstractions.Repositories.Events.IEventImageRepository, EventImageRepository>();
         services.AddScoped<IEquipmentRepository, EquipmentRepository>();
         services.AddScoped<IEventEquipmentRepository, EventEquipmentRepository>();
         services.AddScoped<ITagRepository, TagRepository>();

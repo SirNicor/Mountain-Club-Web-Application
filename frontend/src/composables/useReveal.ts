@@ -23,6 +23,14 @@ export function useReveal(root: Ref<HTMLElement | null>) {
     if (!el) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
       scan(el)
+      mo = new MutationObserver((muts) => {
+        for (const m of muts) m.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return
+          if (n.hasAttribute('data-reveal')) mark(n)
+          n.querySelectorAll('[data-reveal]').forEach(mark)
+        })
+      })
+      mo.observe(el, { childList: true, subtree: true })
       return
     }
     io = new IntersectionObserver((entries) => {
@@ -35,13 +43,11 @@ export function useReveal(root: Ref<HTMLElement | null>) {
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
     scan(el)
     mo = new MutationObserver((muts) => {
-      for (const m of muts) {
-        m.addedNodes.forEach((n) => {
-          if (!(n instanceof HTMLElement)) return
-          if (n.hasAttribute('data-reveal')) observe(n)
-          scan(n)
-        })
-      }
+      for (const m of muts) m.addedNodes.forEach((n) => {
+        if (!(n instanceof HTMLElement)) return
+        if (n.hasAttribute('data-reveal')) observe(n)
+        scan(n)
+      })
     })
     mo.observe(el, { childList: true, subtree: true })
   })

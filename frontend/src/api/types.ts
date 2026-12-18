@@ -62,6 +62,38 @@ export interface ClubContactDto { id: number; type: string; value: string; descr
 export interface ArticleDto { id: number; title: string; slug: string; content: string; sportCategoryId: number; sportCategoryName: string; authorId: number; authorName: string; publishDate: string; isPublished: boolean; isGuestVisible: boolean; viewsCount: number; createdAt: string }
 export interface PhotoAlbumDto { id: number; title: string; description: string; eventId?: number; uploadDate: string; isPublished: boolean; isPublic: boolean; photosCount: number; coverPhotoUrl?: string; createdByName?: string }
 export interface PhotoDto { id: number; albumId: number; fileUrl: string; thumbnailUrl?: string; fileName: string; fileType: string; fileSize: number; width: number; height: number; sortOrder: number; isCover: boolean; description: string; uploadDate: string; uploadedByUserId: number }
+export interface ArticleImageDto {
+  id: number
+  articleId: number
+  fileUrl: string
+  thumbnailUrl?: string
+  fileName: string
+  fileType: string
+  fileSize: number
+  width: number
+  height: number
+  sortOrder: number
+  isCover: boolean
+  description: string
+  uploadDate: string
+  uploadedByUserId: number
+}
+export interface EventImageDto {
+  id: number
+  eventId: number
+  fileUrl: string
+  thumbnailUrl?: string
+  fileName: string
+  fileType: string
+  fileSize: number
+  width: number
+  height: number
+  sortOrder: number
+  isCover: boolean
+  description: string
+  uploadDate: string
+  uploadedByUserId: number
+}
 export interface EquipmentDto { id: number; name: string; category: string; description: string; condition: string; imageUrl?: string; rentalPricePerDay: number; totalCount: number; availableCount: number; isActive: boolean }
 export interface EventEquipmentDto {
   eventId: number; equipmentId: number; equipmentName: string

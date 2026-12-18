@@ -5,10 +5,10 @@ import { useArticlePage } from '@/composables/useArticlePage'
 import { useReveal } from '@/composables/useReveal'
 import { formatDate } from '@/utils/format'
 import ArticleCard from '@/components/library/ArticleCard.vue'
-import SceneArt from '@/components/art/SceneArt.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
+import EntityGallery from '@/components/media/EntityGallery.vue'
 
 const props = defineProps<{ slug: string }>()
 const slugRef = computed(() => props.slug)
@@ -62,9 +62,7 @@ const scene = computed(() => {
         {{ article.authorName }} · {{ formatDate(article.publishDate) }} · {{ article.viewsCount }} просмотров
       </p>
 
-      <div class="reveal mt-6 h-[240px] overflow-hidden rounded-card shadow-[0_18px_40px_rgba(18,59,44,0.12)]" data-reveal style="--d:200ms">
-        <SceneArt :variant="scene" :seed="article.id" />
-      </div>
+      <EntityGallery kind="article" :entity-id="article.id" :variant="scene" :seed="article.id" />
 
       <div class="mt-10 grid grid-cols-4 items-start gap-8">
         <aside v-if="toc.length" class="sticky top-24 rounded-card bg-band p-5">
