@@ -18,7 +18,7 @@ const nav = [
   { to: '/about', label: 'О клубе' },
   { to: '/events', label: 'События' },
   { to: '/media', label: 'Медиа' },
-  { to: '/glossary', label: 'Снаряжение и теория' }
+  { to: '/glossary', label: 'Библиотека' }
 ]
 
 const isActive = (to: string) =>

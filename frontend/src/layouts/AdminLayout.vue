@@ -23,8 +23,6 @@ const links = computed(() =>
           class="rounded-control px-3 py-2 text-sm hover:bg-black/5"
           active-class="bg-pine/10 text-pine font-medium">{{ l.label }}</RouterLink>
       </nav>
-      <RouterLink v-if="ADMIN_PAGE_ROLES['admin/events'].some((r) => auth.roles.includes(r))" to="/admin/events/create"
-        class="mt-3 rounded-control border border-pine/30 px-3 py-2 text-center text-sm font-medium text-pine hover:bg-pine/10">+ Новое событие</RouterLink>
     </aside>
     <div class="flex-1">
       <div class="flex h-14 items-center justify-between border-b border-black/5 bg-surface px-6">

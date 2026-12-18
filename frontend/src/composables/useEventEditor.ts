@@ -34,6 +34,7 @@ export function useEventEditor(idRef: Ref<number | null>) {
   })
   const tagIds = ref<number[]>([])
   let snapshot = ''
+  let originalUpcoming = true
   const takeSnapshot = () => { snapshot = JSON.stringify({ form, tags: tagIds.value }) }
   const dirty = computed(() => JSON.stringify({ form, tags: tagIds.value }) !== snapshot)
   const mode = computed(() => (idRef.value === null ? 'new' : 'edit'))
@@ -42,11 +43,12 @@ export function useEventEditor(idRef: Ref<number | null>) {
     banner.value = null
     errors.value = {}
     loadFailed.value = false
-    if (idRef.value === null) { event.value = null; takeSnapshot(); return }
+    if (idRef.value === null) { event.value = null; originalUpcoming = true; takeSnapshot(); return }
     loading.value = true
     try {
       const { data } = await eventsApi.byId(idRef.value)
       event.value = data
+      originalUpcoming = !data.isPast
       form.title = data.title
       form.description = data.description
       form.program = data.program
@@ -79,6 +81,7 @@ export function useEventEditor(idRef: Ref<number | null>) {
 
   function validate(): boolean {
     const e: Record<string, string> = {}
+    const now = new Date()
     if (!form.title.trim()) e.title = 'Обязательно'
     if (!form.description.trim()) e.description = 'Обязательно'
     if (!form.program.trim()) e.program = 'Обязательно'
@@ -90,8 +93,23 @@ export function useEventEditor(idRef: Ref<number | null>) {
     if (!form.eventDate) e.eventDate = 'Обязательно'
     if (!form.endDate) e.endDate = 'Обязательно'
     if (!form.registrationDeadline) e.registrationDeadline = 'Обязательно'
-    if (form.eventDate && form.endDate && new Date(form.endDate) < new Date(form.eventDate)) e.endDate = 'Не раньше даты выезда'
-    if (form.registrationDeadline && form.eventDate && new Date(form.registrationDeadline) > new Date(form.eventDate)) e.registrationDeadline = 'Не позже даты выезда'
+    if (form.eventDate && form.endDate && new Date(form.endDate) < new Date(form.eventDate)) {
+      e.endDate = 'Дата возвращения не может быть раньше даты выезда'
+    }
+    if (form.registrationDeadline && form.eventDate && new Date(form.registrationDeadline) > new Date(form.eventDate)) {
+      e.registrationDeadline = 'Дедлайн регистрации не может быть позже даты выезда'
+    }
+    if (originalUpcoming) {
+      if (form.eventDate && new Date(form.eventDate) < now) {
+        e.eventDate = 'Дата выезда не может быть раньше текущих даты и времени'
+      }
+      if (form.endDate && new Date(form.endDate) < now) {
+        e.endDate = 'Дата возвращения не может быть раньше текущих даты и времени'
+      }
+      if (form.registrationDeadline && new Date(form.registrationDeadline) < now) {
+        e.registrationDeadline = 'Дедлайн регистрации не может быть раньше текущей даты'
+      }
+    }
     const mp = Number(form.maxParticipants)
     if (!form.maxParticipants || !Number.isInteger(mp) || mp < 1) e.maxParticipants = 'Целое число ≥ 1'
     if (form.price === '' || Number(form.price) < 0 || !/^\d+(\.\d{1,2})?$/.test(form.price)) e.price = 'Неотрицательное число, до 2 знаков после запятой'

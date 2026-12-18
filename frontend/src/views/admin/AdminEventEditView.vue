@@ -2,14 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 import { useEventEditor } from '@/composables/useEventEditor'
-import { useEventEquipment } from '@/composables/useEventEquipment'
 import { useReferencesStore } from '@/stores/references'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { difficultyColor } from '@/constants/ui'
 import { INSTRUCTOR_SEED } from '@/api/mocks/instructors'
-import EquipmentCountModal from '@/components/admin/EquipmentCountModal.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,11 +20,6 @@ const {
   mode, event, loading, loadFailed, saving, banner, errors, form, tagIds, dirty,
   load, submit, publish, unpublish, cancel, toggleTag
 } = useEventEditor(eventId)
-const {
-  items: eqItems, loading: eqLoading, failed: eqFailed, busy: eqBusy,
-  modalOpen, modalMode, modalItem, modalError,
-  load: eqLoad, remaining, open: eqOpen, close: eqClose, confirm: eqConfirm
-} = useEventEquipment(eventId)
 
 const justSaved = ref(false)
 const cancelOpen = ref(false)
@@ -49,6 +42,11 @@ const statusLabel = computed(() => {
 const difficulty = computed(() =>
   event.value ? refs.difficulty(event.value.difficultyLevelId) : refs.difficulty(Number(form.difficultyLevelId)))
 
+function toMinAttr(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
+const minDateAttr = computed(() => (mode.value === 'new' || !event.value?.isPast ? toMinAttr(new Date()) : undefined))
 async function save() {
   const ok = await submit()
   if (!ok) { ui.toast('Не удалось сохранить — черновик остался в форме', 'error'); return }
@@ -145,8 +143,8 @@ onBeforeRouteLeave((_to, _from, next) => {
         </div>
 
         <div>
-          <label for="f-preparation" class="block text-sm font-medium text-text">Снаряжение и подготовка *</label>
-          <textarea id="f-preparation" v-model="form.preparation" rows="4" placeholder="Ботинки, дождевик, спальник до −5 °C, рюкзак 40–50 л, фонарь и аптечка."
+          <label for="f-preparation" class="block text-sm font-medium text-text">Подготовка к выезду *</label>
+          <textarea id="f-preparation" v-model="form.preparation" rows="4" placeholder="Опишите, как подготовиться к выезду: одежда, обувь, продукты, обязанности в группе."
             class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-text" />
           <p v-if="errors.preparation" class="mt-1 text-[13px] text-[#C62828]">{{ errors.preparation }}</p>
         </div>
@@ -158,40 +156,7 @@ onBeforeRouteLeave((_to, _from, next) => {
           <p v-if="errors.cancellationPolicy" class="mt-1 text-[13px] text-[#C62828]">{{ errors.cancellationPolicy }}</p>
         </div>
 
-        <section v-if="mode === 'edit'" class="rounded-card border border-black/5 bg-surface p-6">
-          <div class="flex items-center justify-between">
-            <h2 class="text-text">Прикреплённое снаряжение</h2>
-            <button class="text-sm text-secondary underline-offset-4 hover:underline" @click="eqLoad()">Обновить</button>
-          </div>
-          <div v-if="eqLoading" class="mt-4 h-24 animate-pulse rounded-card bg-black/5" />
-          <div v-else-if="eqFailed" class="mt-4 text-sm text-muted">Не удалось загрузить снаряжение. <button class="underline" @click="eqLoad()">Повторить</button></div>
-          <p v-else-if="!eqItems || eqItems.length === 0" class="mt-4 text-sm text-muted">К событию не прикреплено снаряжение.</p>
-          <table v-else class="mt-4 w-full text-sm">
-            <thead>
-              <tr class="text-left text-[12px] uppercase tracking-wide text-muted">
-                <th class="py-2 pr-4">Снаряжение</th><th class="py-2 pr-4">Требуется</th><th class="py-2 pr-4">Выдано</th>
-                <th class="py-2 pr-4">Возвращено</th><th class="py-2 pr-4">К возврату</th><th class="py-2">Действия</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="i in eqItems" :key="i.equipmentId" class="border-t border-black/5">
-                <td class="py-3 pr-4 text-text">{{ i.equipmentName }}</td>
-                <td class="py-3 pr-4">{{ i.requiredCount }}</td>
-                <td class="py-3 pr-4">{{ i.issuedCount }}</td>
-                <td class="py-3 pr-4">{{ i.returnedCount }}</td>
-                <td class="py-3 pr-4">{{ remaining(i) }}</td>
-                <td class="py-3">
-                  <div class="flex gap-2">
-                    <button class="rounded-control border border-pine/30 px-3 py-1 text-[13px] font-medium text-pine hover:bg-pine/10" @click="eqOpen(i, 'issue')">Выдать</button>
-                    <button class="rounded-control border border-black/10 px-3 py-1 text-[13px] text-text hover:bg-black/5 disabled:opacity-50" :disabled="remaining(i) <= 0" @click="eqOpen(i, 'return')">Принять</button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-        <p v-else class="rounded-card border border-black/5 bg-surface px-5 py-4 text-sm text-muted">Снаряжение можно прикрепить и выдать после сохранения события.</p>
-      </div>
+                      </div>
 
       <aside class="rounded-card border border-black/5 bg-surface p-6">
         <h2 class="text-text">Параметры</h2>
@@ -229,19 +194,19 @@ onBeforeRouteLeave((_to, _from, next) => {
 
         <div class="mt-4">
           <label for="f-event-date" class="block text-sm font-medium text-text">Дата выезда *</label>
-          <input id="f-event-date" v-model="form.eventDate" type="datetime-local" class="mt-1 w-full rounded-control border border-black/10 bg-bg px-3 py-2 text-text" />
+          <input id="f-event-date" v-model="form.eventDate" type="datetime-local" :min="minDateAttr" class="mt-1 w-full rounded-control border border-black/10 bg-bg px-3 py-2 text-text" />
           <p v-if="errors.eventDate" class="mt-1 text-[13px] text-[#C62828]">{{ errors.eventDate }}</p>
         </div>
 
         <div class="mt-4">
           <label for="f-end-date" class="block text-sm font-medium text-text">Дата возвращения *</label>
-          <input id="f-end-date" v-model="form.endDate" type="datetime-local" class="mt-1 w-full rounded-control border border-black/10 bg-bg px-3 py-2 text-text" />
+          <input id="f-end-date" v-model="form.endDate" type="datetime-local" :min="minDateAttr" class="mt-1 w-full rounded-control border border-black/10 bg-bg px-3 py-2 text-text" />
           <p v-if="errors.endDate" class="mt-1 text-[13px] text-[#C62828]">{{ errors.endDate }}</p>
         </div>
 
         <div class="mt-4">
           <label for="f-deadline" class="block text-sm font-medium text-text">Дедлайн регистрации *</label>
-          <input id="f-deadline" v-model="form.registrationDeadline" type="datetime-local" class="mt-1 w-full rounded-control border border-black/10 bg-bg px-3 py-2 text-text" />
+          <input id="f-deadline" v-model="form.registrationDeadline" type="datetime-local" :min="minDateAttr" class="mt-1 w-full rounded-control border border-black/10 bg-bg px-3 py-2 text-text" />
           <p v-if="errors.registrationDeadline" class="mt-1 text-[13px] text-[#C62828]">{{ errors.registrationDeadline }}</p>
         </div>
 
@@ -296,9 +261,7 @@ onBeforeRouteLeave((_to, _from, next) => {
       </aside>
     </div>
 
-    <EquipmentCountModal :open="modalOpen" :mode="modalMode" :item="modalItem" :busy="eqBusy" :error="modalError"
-      @close="eqClose()" @confirm="eqConfirm($event)" />
-
+    
     <div v-if="cancelOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" role="dialog" aria-modal="true" @click.self="cancelOpen = false">
       <div class="w-full max-w-md rounded-card bg-surface p-6 shadow-2xl">
         <h3 class="text-text">Отменить событие</h3>

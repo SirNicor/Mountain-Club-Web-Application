@@ -14,10 +14,10 @@ onMounted(load)
 </script>
 <template>
   <footer class="bg-footerbg text-footertext">
-    <div class="mx-auto grid max-w-6xl grid-cols-3 gap-10 px-6 py-12">
+    <div class="mx-auto grid max-w-6xl grid-cols-3 gap-6 px-6 py-8">
       <div>
         <div class="flex items-center gap-3 text-white"><LogoMark /><span class="font-bold uppercase tracking-wide">Горный клуб НПИ</span></div>
-        <p class="mt-5 text-sm">Новочеркасск · с 2014 года</p>
+        <p class="mt-5 text-sm">Новочеркасск, клуб с 1937 года</p>
         <p class="mt-1 text-sm">В горы, в лес, к своим.</p>
       </div>
       <nav aria-label="Навигация в подвале" class="text-sm">
@@ -26,7 +26,7 @@ onMounted(load)
           <RouterLink class="hover:text-white" to="/events">События</RouterLink>
           <RouterLink class="hover:text-white" to="/media">Медиа</RouterLink>
         </div>
-        <div class="mt-3"><RouterLink class="hover:text-white" to="/glossary">Снаряжение и теория</RouterLink></div>
+        <div class="mt-3"><RouterLink class="hover:text-white" to="/glossary">Библиотека</RouterLink></div>
         <div class="mt-3"><RouterLink class="hover:text-white" to="/about/safety">Безопасность · Правила клуба</RouterLink></div>
       </nav>
       <div class="text-sm">
@@ -51,7 +51,7 @@ onMounted(load)
       </div>
     </div>
     <div class="border-t border-white/10">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 text-xs text-footertext/80">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3 text-xs text-footertext/80">
         <span>© 2026 Горный клуб ЮРГПУ(НПИ) им. В. Овсянникова. Бережно к природе и друг к другу.</span>
         <RouterLink to="/about/privacy" class="hover:text-white">Политика конфиденциальности</RouterLink>
       </div>

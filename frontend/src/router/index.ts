@@ -43,7 +43,6 @@ const routes: RouteRecordRaw[] = [
     { path: 'users', name: 'admin-users', meta: { adminPage: 'admin/users' }, component: AdminUsersView, props: { title: 'Админ: пользователи' } },
     { path: 'media', name: 'admin-media', meta: { adminPage: 'admin/media' }, component: AdminMediaView, props: { title: 'Админ: медиа' } },
     { path: 'media/:id/edit', name: 'admin-album-edit', component: AdminAlbumEditView, meta: { adminPage: 'admin/media' } },
-    { path: 'equipment', name: 'admin-equipment', meta: { adminPage: 'admin/equipment' }, component: StubView, props: { title: 'Админ: снаряжение' } }
   ]},
   { path: '/dev/health', name: 'dev-health', component: () => import('@/views/DevHealthView.vue') },
   { path: '/403', name: 'forbidden', component: () => import('@/views/ForbiddenView.vue') },

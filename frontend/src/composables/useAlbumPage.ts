@@ -1,74 +1,61 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, ref } from 'vue'
 import { albumsApi } from '@/api/albums'
 import { eventsApi } from '@/api/events'
-import { useReferencesStore } from '@/stores/references'
-import { errorStatus } from '@/api/client'
-import { formatDate } from '@/utils/format'
 import type { EventDto, PhotoAlbumDto, PhotoDto } from '@/api/types'
 
-export const PHOTOS_PAGE_SIZE = 6
+export const ALBUM_PAGE_SIZE = 6
 
-export function useAlbumPage(id: Ref<number>) {
-  const refs = useReferencesStore()
+export function useAlbumPage(getId: () => number) {
   const album = ref<PhotoAlbumDto | null>(null)
-  const state = ref<'loading' | 'ready' | 'empty' | 'error'>('loading')
-  const event = ref<EventDto | null>(null)
-  const photos = ref<PhotoDto[] | null>(null)
-  const photosPage = ref(1)
-  const photosTotal = ref(0)
-  const photosPages = ref(0)
-  const photosFailed = ref(false)
+  const photos = ref<PhotoDto[]>([])
+  const loading = ref(false)
+  const failed = ref(false)
+  const notFound = ref(false)
+  const page = ref(1)
+  const lightIndex = ref<number | null>(null)
   const nextEvent = ref<EventDto | null>(null)
 
-  async function loadPhotos(pageNum: number) {
-    if (!album.value) return
-    photosFailed.value = false
-    photos.value = null
-    try {
-      const { data } = await albumsApi.photos(album.value.id, pageNum, PHOTOS_PAGE_SIZE)
-      photos.value = [...data.items].sort((a, b) => a.sortOrder - b.sortOrder)
-      photosPage.value = data.page
-      photosTotal.value = data.totalCount
-      photosPages.value = data.totalPages
-    } catch {
-      photosFailed.value = true
-    }
-  }
+  const list = computed(() => (Array.isArray(photos.value) ? photos.value : []))
+  const totalPages = computed(() => Math.max(1, Math.ceil(list.value.length / ALBUM_PAGE_SIZE)))
+  const visible = computed(() => {
+    const start = (page.value - 1) * ALBUM_PAGE_SIZE
+    return list.value.slice(start, start + ALBUM_PAGE_SIZE)
+  })
+  const current = computed(() => (lightIndex.value === null ? null : list.value[lightIndex.value] ?? null))
 
   async function load() {
-    state.value = 'loading'
-    album.value = null
-    event.value = null
-    nextEvent.value = null
+    loading.value = true
+    failed.value = false
+    notFound.value = false
+    photos.value = []
+    page.value = 1
+    lightIndex.value = null
     try {
-      const { data } = await albumsApi.byId(id.value)
-      album.value = data
-      state.value = 'ready'
-      if (data.eventId) {
-        try {
-          const e = await eventsApi.byId(data.eventId)
-          event.value = e
-        } catch {
-          event.value = null
-        }
-      }
-      await loadPhotos(1)
-      const up = await eventsApi.upcoming(1, 1).catch(() => null)
-      nextEvent.value = up?.data.items[0] ?? null
+      const id = getId()
+      const [a, p, u] = await Promise.all([
+        albumsApi.byId(id),
+        albumsApi.photos(id, 1, 50),
+        eventsApi.upcoming(1, 1).catch(() => null)
+      ])
+      album.value = a.data ?? null
+      photos.value = Array.isArray(p.data?.items) ? p.data.items : []
+      nextEvent.value = u?.data?.items?.[0] ?? null
     } catch (e) {
-      state.value = errorStatus(e) === 404 ? 'empty' : 'error'
+      const st = (e as { response?: { status?: number } })?.response?.status
+      if (st === 404) notFound.value = true
+      else failed.value = true
+    } finally {
+      loading.value = false
     }
   }
 
-  const typeName = computed(() => (event.value ? refs.eventTypeName(event.value.eventTypeId) : ''))
-  const dateLabel = computed(() => {
-    const e = event.value
-    if (e && e.endDate.slice(0, 10) !== e.eventDate.slice(0, 10)) return `${formatDate(e.eventDate)} – ${formatDate(e.endDate)}`
-    if (e) return formatDate(e.eventDate)
-    return album.value ? formatDate(album.value.uploadDate) : ''
-  })
+  function openLight(i: number) { lightIndex.value = i }
+  function closeLight() { lightIndex.value = null }
+  function step(d: number) {
+    const n = list.value.length
+    if (lightIndex.value === null || n === 0) return
+    lightIndex.value = (lightIndex.value + d + n) % n
+  }
 
-  watch(id, load)
-
-  return { refs, album, state, event, photos, photosPage, photosTotal, photosPages, photosFailed, nextEvent, typeName, dateLabel, load, loadPhotos }
+  return { album, photos: list, loading, failed, notFound, page, totalPages, visible, lightIndex, current, nextEvent, load, openLight, closeLight, step }
 }

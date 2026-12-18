@@ -1,120 +1,112 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useAlbumPage } from '@/composables/useAlbumPage'
-import { useReveal } from '@/composables/useReveal'
-import { formatDate, pluralRu } from '@/utils/format'
-import PhotoTile from '@/components/media/PhotoTile.vue'
-import Lightbox from '@/components/media/Lightbox.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import BasePagination from '@/components/ui/BasePagination.vue'
-import ErrorState from '@/components/ui/ErrorState.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
-import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
+import { onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { ALBUM_PAGE_SIZE, useAlbumPage } from '@/composables/useAlbumPage'
+import { formatDate } from '@/utils/format'
 
-const props = defineProps<{ id: number }>()
-const albumId = computed(() => props.id)
-const page = useAlbumPage(albumId)
-const { refs, album, state, event, photos, photosPage, photosTotal, photosPages, photosFailed, nextEvent, typeName, dateLabel } = page
-const root = ref<HTMLElement | null>(null)
-useReveal(root)
-onMounted(() => { refs.loadAll(); page.load() })
+const route = useRoute()
+const {
+  album, photos, loading, failed, notFound, page, totalPages, visible,
+  lightIndex, current, nextEvent, load, openLight, closeLight, step
+} = useAlbumPage(() => Number(route.params.id))
 
-const lightboxIndex = ref<number | null>(null)
-const variant = computed(() => {
-  const code = event.value ? (refs.eventTypes.find((t) => t.id === event.value?.eventTypeId)?.code ?? '') : ''
-  if (code === 'Climb') return 'ridge'
-  if (code === 'Training') return 'cliff'
-  if (code === 'Competition') return 'map'
-  if (code === 'Lecture') return 'backpack'
-  return 'karelia'
-})
-const openLightbox = (i: number) => { lightboxIndex.value = i }
+const imgFailed = ref(false)
+watch(lightIndex, () => { imgFailed.value = false })
+watch(() => route.params.id, () => { void load() })
+onMounted(() => { void load() })
+
+const baseIndex = () => (page.value - 1) * ALBUM_PAGE_SIZE
 </script>
 <template>
-  <div ref="root" class="mx-auto max-w-6xl px-6 py-8">
-    <div v-if="state === 'loading'" class="flex flex-col gap-6">
-      <SkeletonBlock h="h-5" class="w-72" />
-      <SkeletonBlock h="h-12" class="w-2/3" />
-      <SkeletonBlock h="h-24" />
-      <div class="grid grid-cols-3 gap-6"><SkeletonBlock v-for="i in 6" :key="i" h="h-56" /></div>
+  <div class="mx-auto max-w-6xl px-6 pt-10 pb-16">
+    <nav aria-label="Хлебные крошки" class="text-sm text-muted">
+      <RouterLink to="/" class="hover:text-pine">Главная</RouterLink>
+      <span aria-hidden="true"> / </span>
+      <RouterLink to="/media" class="hover:text-pine">Медиа</RouterLink>
+      <span aria-hidden="true"> / </span>
+      <span class="text-text">{{ album?.title ?? 'Альбом' }}</span>
+    </nav>
+
+    <div v-if="loading" class="mt-8">
+      <div class="h-10 w-2/3 animate-pulse rounded-card bg-black/5"></div>
+      <div class="mt-6 grid grid-cols-3 gap-6">
+        <div v-for="i in 6" :key="i" class="h-48 animate-pulse rounded-card bg-black/5"></div>
+      </div>
     </div>
 
-    <EmptyState v-else-if="state === 'empty'" title="Альбом не найден"
-      text="Возможно, он снят с публикации или ссылка устарела.">
-      <RouterLink to="/media" class="mt-4 inline-flex h-10 items-center gap-2 rounded-control border border-pine/40 px-4 text-sm font-semibold text-pine hover:bg-pine/10">Все альбомы ↗</RouterLink>
-    </EmptyState>
+    <div v-else-if="notFound" class="mt-10 rounded-card border border-black/5 bg-surface px-6 py-16 text-center">
+      <h1 class="text-[26px] font-bold">Альбом не найден</h1>
+      <p class="mt-3 text-muted">Возможно, он снят с публикации или удалён.</p>
+      <RouterLink to="/media" class="mt-6 inline-block rounded-control bg-pine px-5 py-2.5 font-semibold text-white hover:bg-pine/90">К медиатеке ↗</RouterLink>
+    </div>
 
-    <ErrorState v-else-if="state === 'error'" message="Не удалось загрузить альбом" @retry="page.load" />
+    <div v-else-if="failed" class="mt-10 rounded-card border border-black/5 bg-surface px-6 py-16 text-center">
+      <h1 class="text-[26px] font-bold">Не удалось загрузить альбом</h1>
+      <button class="mt-6 inline-block rounded-control bg-pine px-5 py-2.5 font-semibold text-white hover:bg-pine/90" @click="load()">Повторить</button>
+    </div>
 
-    <template v-else-if="album">
-      <nav aria-label="Хлебные крошки" class="text-sm text-muted">
-        <RouterLink to="/" class="hover:text-pine">Главная</RouterLink>
-        <span aria-hidden="true"> / </span>
-        <RouterLink to="/media" class="hover:text-pine">Медиа</RouterLink>
-        <span aria-hidden="true"> / </span>
-        <span class="text-text">{{ album.title }}</span>
-      </nav>
-
-      <div class="mt-6 flex flex-wrap items-start justify-between gap-6">
-        <div class="max-w-3xl">
-          <h1>{{ album.title }}</h1>
-          <p class="mt-3 text-muted">
-            {{ dateLabel }}<template v-if="typeName"> · {{ typeName }}</template> · {{ album.photosCount }} {{ pluralRu(album.photosCount, 'фотография', 'фотографии', 'фотографий') }}
+    <template v-else>
+      <div class="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 class="text-[34px] font-bold leading-tight">{{ album?.title ?? 'Альбом' }}</h1>
+          <p class="mt-2 text-sm text-muted">
+            {{ photos.length }} фото · {{ album ? formatDate(album.uploadDate) : '' }}
+            <template v-if="album?.createdByName"> · {{ album.createdByName }}</template>
           </p>
-          <p class="mt-3 text-sm text-muted">
-            Фотографии и отчёт: {{ album.createdByName ?? 'клуб' }} · опубликовано {{ formatDate(album.uploadDate) }}
-          </p>
+          <p v-if="album?.description" class="mt-3 max-w-2xl text-muted">{{ album.description }}</p>
         </div>
-        <RouterLink v-if="event" :to="`/events/${event.id}`"
-          class="inline-flex h-11 shrink-0 items-center gap-2 rounded-control border border-pine/40 px-5 font-semibold text-pine transition-colors hover:bg-pine/10">
-          К прошедшему событию <span aria-hidden="true">↗</span>
-        </RouterLink>
+        <RouterLink v-if="album?.eventId" :to="`/events/${album.eventId}`"
+          class="rounded-control border border-pine/30 px-4 py-2 text-sm font-medium text-pine hover:bg-pine/10">К событию альбома ↗</RouterLink>
       </div>
 
-      <section class="reveal mt-8 max-w-3xl" data-reveal>
-        <h2>Тишина, которую мы взяли с собой</h2>
-        <p class="mt-4 text-muted">{{ album.description }}</p>
-      </section>
+      <p v-if="visible.length === 0" class="mt-10 rounded-card border border-black/5 bg-surface px-6 py-16 text-center text-sm text-muted">
+        В альбоме пока нет фотографий.
+      </p>
+      <div v-else class="mt-8 grid grid-cols-3 gap-6">
+        <button v-for="(p, i) in visible" :key="p.id" type="button"
+          class="group overflow-hidden rounded-card border border-black/5 bg-surface text-left focus-visible:ring-2 focus-visible:ring-pine"
+          @click="openLight(baseIndex() + i)">
+          <span class="block h-48 overflow-hidden bg-band">
+            <img :src="p.thumbnailUrl || p.fileUrl" :alt="p.description || p.fileName" loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          </span>
+          <span class="block px-4 py-3">
+            <span class="block truncate text-sm font-medium text-text">{{ p.description || p.fileName }}</span>
+            <span class="mt-1 block text-[12px] text-muted">{{ formatDate(p.uploadDate) }}</span>
+          </span>
+        </button>
+      </div>
 
-      <section class="mt-10">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2>Фотографии</h2>
-          <p class="text-sm text-muted">По ходу маршрута ↓</p>
+      <div v-if="totalPages > 1" class="mt-8 flex items-center justify-between text-sm text-muted">
+        <span>Страница {{ page }} из {{ totalPages }}</span>
+        <div class="flex gap-2">
+          <button class="rounded-control border border-black/10 px-3 py-1 text-text hover:bg-black/5 disabled:opacity-50" :disabled="page <= 1" @click="page--">←</button>
+          <button class="rounded-control border border-black/10 px-3 py-1 text-text hover:bg-black/5 disabled:opacity-50" :disabled="page >= totalPages" @click="page++">→</button>
         </div>
-        <div class="mt-6">
-          <div v-if="photosFailed"><ErrorState message="Не удалось загрузить фотографии" @retry="() => page.loadPhotos(photosPage)" /></div>
-          <div v-else-if="!photos" class="grid grid-cols-3 gap-6">
-            <SkeletonBlock v-for="i in 6" :key="i" h="h-56" />
-          </div>
-          <EmptyState v-else-if="photos.length === 0" title="В альбоме пока нет фотографий"
-            text="Снимки появятся после обработки руководителем выезда." />
-          <div v-else class="grid grid-cols-3 gap-6">
-            <PhotoTile v-for="(p, i) in photos" :key="p.id" :photo="p" :variant="variant" @open="openLightbox(i)" />
-          </div>
-        </div>
-        <div v-if="photosPages > 1" class="mt-8 flex items-center justify-between gap-6 border-t border-muted/20 pt-5">
-          <p class="text-sm text-muted">
-            {{ (photosPage - 1) * 6 + 1 }}–{{ Math.min(photosPage * 6, photosTotal) }} из {{ photosTotal }} {{ pluralRu(photosTotal, 'фотографии', 'фотографий', 'фотографий') }} · {{ photosPages }} {{ pluralRu(photosPages, 'страница', 'страницы', 'страниц') }}
-          </p>
-          <BasePagination :page="photosPage" :total-pages="photosPages" @change="page.loadPhotos" />
-        </div>
-        <p class="mt-6 text-xs text-muted">Фотографии участников клуба. При использовании укажите автора и «Вне тропы».</p>
-      </section>
+      </div>
 
-      <section class="reveal mt-12 flex flex-wrap items-center justify-between gap-6 rounded-card bg-band px-6 py-8" data-reveal>
-        <div>
-          <h2>Хочешь оказаться в следующем альбоме?</h2>
-          <p v-if="nextEvent" class="mt-2 text-sm text-muted">Ближайший поход: «{{ nextEvent.title }}», {{ formatDate(nextEvent.eventDate) }}.</p>
-          <p v-else class="mt-2 text-sm text-muted">Следите за календарём — новые маршруты публикуются каждый сезон.</p>
-        </div>
-        <RouterLink to="/events"
-          class="inline-flex h-11 items-center gap-2 rounded-control bg-pine px-5 font-semibold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-pineDeep">
-          Выбрать событие <span aria-hidden="true">↗</span>
-        </RouterLink>
-      </section>
-
-      <Lightbox :photos="photos ?? []" :index="lightboxIndex" @close="lightboxIndex = null" @move="(i: number) => (lightboxIndex = i)" />
+      <RouterLink v-if="nextEvent" :to="`/events/${nextEvent.id}`"
+        class="mt-10 flex items-center justify-between gap-6 rounded-card border border-black/5 bg-surface px-6 py-5 hover:border-pine/30">
+        <span>
+          <span class="block text-xs uppercase tracking-[0.2em] text-pine">Ближайший выезд</span>
+          <span class="mt-1 block font-semibold text-text">{{ nextEvent.title }}</span>
+        </span>
+        <span class="text-sm text-muted">{{ formatDate(nextEvent.eventDate) }} ↗</span>
+      </RouterLink>
     </template>
+
+    <div v-if="current" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" role="dialog" aria-modal="true" @click.self="closeLight()">
+      <button class="absolute right-6 top-6 rounded-control px-3 py-1 text-white/80 hover:bg-white/10" aria-label="Закрыть" @click="closeLight()">✕</button>
+      <button class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-4 py-3 text-white hover:bg-white/20" aria-label="Предыдущее" @click="step(-1)">‹</button>
+      <figure class="max-h-full max-w-4xl text-center">
+        <div v-if="imgFailed" class="rounded-card bg-white/10 px-10 py-16 text-sm text-white/70">Не удалось загрузить изображение</div>
+        <img v-else :src="current.fileUrl" :alt="current.description || current.fileName"
+          class="max-h-[72vh] max-w-full rounded-card object-contain shadow-2xl" @error="imgFailed = true" />
+        <figcaption class="mt-4 text-sm text-white/80">
+          {{ current.description || current.fileName }} · {{ (lightIndex ?? 0) + 1 }} / {{ photos.length }}
+        </figcaption>
+      </figure>
+      <button class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-4 py-3 text-white hover:bg-white/20" aria-label="Следующее" @click="step(1)">›</button>
+    </div>
   </div>
 </template>

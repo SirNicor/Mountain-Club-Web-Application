@@ -39,7 +39,7 @@ async function submit() {
 }
 </script>
 <template>
-  <AuthShell eyebrow="Вне тропы · вместе дальше" title="С возвращением в команду."
+  <AuthShell eyebrow="ГОРНЫЙ КЛУБ НПИ · вместе дальше" title="С возвращением в команду."
     sub="Личный кабинет — твои выезды, фотографии и важные новости клуба в одном месте." variant="team" :seed="9">
     <p class="text-xs uppercase tracking-[0.2em] text-pine">Личный кабинет</p>
     <h1 class="mt-3">Рады видеть тебя</h1>

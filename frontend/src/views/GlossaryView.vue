@@ -1,164 +1,119 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { onMounted, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useLibraryArticles } from '@/composables/useLibraryArticles'
 import { useReferencesStore } from '@/stores/references'
-import { useArticlesLibrary, type ArticleSortKey } from '@/composables/useArticlesLibrary'
-import { useEquipmentLibrary, type EquipmentSortKey } from '@/composables/useEquipmentLibrary'
-import { SortDirection } from '@/api/types'
-import ArticleCard from '@/components/library/ArticleCard.vue'
-import EquipmentCard from '@/components/library/EquipmentCard.vue'
-import BaseTabs from '@/components/ui/BaseTabs.vue'
-import BaseInput from '@/components/ui/BaseInput.vue'
-import BaseSelect from '@/components/ui/BaseSelect.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import BasePagination from '@/components/ui/BasePagination.vue'
-import FilterBar from '@/components/ui/FilterBar.vue'
-import SortSelect from '@/components/ui/SortSelect.vue'
-import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
-import ErrorState from '@/components/ui/ErrorState.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
+import { formatDate } from '@/utils/format'
+import type { ArticleSortField, SortDirection } from '@/api/types'
 
 const refs = useReferencesStore()
-const art = useArticlesLibrary()
-const eq = useEquipmentLibrary()
-const tab = ref<'articles' | 'equipment'>('articles')
-
 const route = useRoute()
-onMounted(() => {
-  const a = route.query.author
-  if (typeof a === 'string' && a) art.author.value = a
-  refs.loadAll(); art.load(); eq.load()
+const router = useRouter()
+const {
+  items, loading, failed, page, totalPages, search, sportCategoryId,
+  author, authors, sortBy, direction, load, loadAuthors, rangeLabel
+} = useLibraryArticles()
+
+function setAuthor(name: string) {
+  author.value = name
+}
+
+watch([search, sportCategoryId, sortBy, direction], () => { page.value = 1; void load() })
+watch(author, (v) => {
+  page.value = 1
+  void router.replace({ query: v ? { author: v } : {} })
+  void load()
+})
+watch(page, () => { void load() })
+onMounted(async () => {
+  const q = route.query.author
+  if (typeof q === 'string' && q) author.value = q
+  void refs.loadAll()
+  void loadAuthors()
+  await load()
 })
 
-const tabs = computed(() => [
-  { key: 'articles', label: 'Статьи' },
-  { key: 'equipment', label: 'Снаряжение' }
-])
-const categoryOptions = computed(() => [
-  { value: '', label: 'Все направления' },
-  ...refs.sportCategories.map((c) => ({ value: String(c.id), label: c.name }))
-])
-const authorOptions = computed(() => [
-  { value: '', label: 'Все авторы' },
-  ...art.authors.value.map((a) => ({ value: a, label: a }))
-])
-const articleSortOptions = [
-  { value: 'publishDate', label: 'Дата публикации' },
-  { value: 'title', label: 'Название' },
-  { value: 'views', label: 'Популярность' }
-]
-const equipmentCategoryOptions = computed(() => [
-  { value: '', label: 'Все категории' },
-  ...eq.categories.value.map((c) => ({ value: c, label: c }))
-])
-const equipmentConditionOptions = computed(() => [
-  { value: '', label: 'Любое состояние' },
-  ...eq.conditions.value.map((c) => ({ value: c, label: c }))
-])
-const equipmentSortOptions = [
-  { value: 'name', label: 'Название' },
-  { value: 'category', label: 'Категория' },
-  { value: 'condition', label: 'Состояние' }
-]
+function setSort(v: string) { sortBy.value = Number(v) as ArticleSortField }
+function flip() { direction.value = (direction.value === 0 ? 1 : 0) as SortDirection }
 </script>
 <template>
-  <div class="mx-auto max-w-6xl px-6 py-8">
+  <div class="mx-auto max-w-6xl px-6 pt-10 pb-16">
     <nav aria-label="Хлебные крошки" class="text-sm text-muted">
       <RouterLink to="/" class="hover:text-pine">Главная</RouterLink>
       <span aria-hidden="true"> / </span>
-      <span class="text-text">Знания, которые идут с тобой</span>
+      <span class="text-text">Библиотека</span>
     </nav>
-    <h1 class="mt-5">Знания, которые идут с тобой</h1>
-    <p class="mt-3 text-muted">Понятная теория, проверенное снаряжение и словарь outdoor-терминов.</p>
+    <h1 class="mt-6">Библиотека знаний</h1>
+    <p class="mt-4 text-muted">Статьи клуба: методика, безопасность и отчёты о выездах.</p>
 
-    <div class="mt-8"><BaseTabs v-model="tab" :items="tabs" /></div>
-
-    <section v-if="tab === 'articles'" class="mt-6">
-      <FilterBar @reset="art.reset">
-        <div class="grid flex-1 grid-cols-4 gap-4">
-          <BaseInput id="a-q" label="Поиск" placeholder="Название материала" :model-value="art.search.value"
-            @update:model-value="(v: string) => { art.search.value = v; art.touch() }" />
-          <BaseSelect id="a-cat" label="Вид спорта" :model-value="String(art.categoryId.value ?? '')" :options="categoryOptions"
-            @update:model-value="(v: string) => { art.categoryId.value = v ? Number(v) : null; art.touch() }" />
-          <BaseSelect id="a-author" label="Автор" :model-value="art.author.value" :options="authorOptions"
-            @update:model-value="(v: string) => { art.author.value = v; art.touch() }" />
-          <div class="grid grid-cols-2 gap-2">
-            <BaseInput id="a-from" label="Дата с" type="date" :model-value="art.dateFrom.value"
-              @update:model-value="(v: string) => { art.dateFrom.value = v; art.touch() }" />
-            <BaseInput id="a-to" label="Дата по" type="date" :model-value="art.dateTo.value"
-              @update:model-value="(v: string) => { art.dateTo.value = v; art.touch() }" />
-          </div>
-        </div>
-      </FilterBar>
-
-      <div class="mt-6 flex items-center justify-between gap-6">
-        <p v-if="art.all.value" class="text-sm text-muted">{{ art.filtered.value.length }} материалов · {{ art.paged.value.length }} на странице</p>
-        <SkeletonBlock v-else h="h-4" class="w-56" />
-        <SortSelect id="a-sort" :field="art.sort.value" :direction="art.desc.value ? SortDirection.Desc : SortDirection.Asc"
-          :options="articleSortOptions"
-          @update:field="(v: string) => { art.sort.value = v as ArticleSortKey; art.touch() }"
-          @update:direction="(v: SortDirection) => { art.desc.value = v === SortDirection.Desc; art.touch() }" />
+    <div class="mt-8 grid grid-cols-4 gap-4">
+      <div>
+        <label for="lib-q" class="block text-sm font-medium text-text">Поиск</label>
+        <input id="lib-q" v-model="search" type="text" placeholder="Название статьи" class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-text" />
       </div>
-
-      <div class="mt-6">
-        <div v-if="art.failed.value"><ErrorState message="Не удалось загрузить статьи" @retry="art.load" /></div>
-        <div v-else-if="!art.all.value" class="grid grid-cols-3 gap-6">
-          <SkeletonBlock v-for="i in 6" :key="i" h="h-72" />
-        </div>
-        <EmptyState v-else-if="art.paged.value.length === 0" title="Ничего не найдено"
-          text="Попробуйте изменить запрос или сбросить фильтры.">
-          <BaseButton variant="ghost" class="mt-4" @click="art.reset">Сбросить фильтры</BaseButton>
-        </EmptyState>
-        <div v-else class="grid grid-cols-3 gap-6">
-          <ArticleCard v-for="a in art.paged.value" :key="a.id" :article="a" />
+      <div>
+        <label for="lib-cat" class="block text-sm font-medium text-text">Направление</label>
+        <select id="lib-cat" v-model="sportCategoryId" class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-text">
+          <option value="0">Все направления</option>
+          <option v-for="c in refs.sportCategories" :key="c.id" :value="String(c.id)">{{ c.name }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="lib-author" class="block text-sm font-medium text-text">Автор</label>
+        <select id="lib-author" v-model="author" class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-text">
+          <option value="">Все авторы</option>
+          <option v-for="a in authors" :key="a" :value="a">{{ a }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="lib-sort" class="block text-sm font-medium text-text">Сортировка</label>
+        <div class="mt-1 flex gap-2">
+          <select id="lib-sort" :value="String(sortBy)" class="w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-text" @change="setSort(($event.target as HTMLSelectElement).value)">
+            <option value="0">Сначала новые</option>
+            <option value="1">По названию</option>
+            <option value="2">По просмотрам</option>
+          </select>
+          <button class="rounded-control border border-black/10 px-3 py-2 text-sm text-text hover:bg-black/5" @click="flip">{{ direction === 0 ? '↑' : '↓' }}</button>
         </div>
       </div>
+    </div>
 
-      <div class="mt-8 flex items-center justify-between gap-6 border-t border-muted/20 pt-5">
-        <p class="text-sm text-muted">{{ art.rangeFrom.value }}–{{ art.rangeTo.value }} из {{ art.filtered.value.length }} материалов</p>
-        <BasePagination :page="art.safePage.value" :total-pages="art.totalPages.value" @change="art.setPage" />
+    <p v-if="author" class="mt-4 text-sm text-muted">
+      Показаны статьи автора <span class="font-medium text-pine">{{ author }}</span>.
+      <button class="ml-2 underline underline-offset-4 hover:text-pine" @click="setAuthor('')">Сбросить</button>
+    </p>
+
+    <div v-if="loading" class="mt-8 grid grid-cols-3 gap-6">
+      <div v-for="i in 6" :key="i" class="h-48 animate-pulse rounded-card bg-black/5" />
+    </div>
+    <div v-else-if="failed" class="mt-8 rounded-card border border-black/5 bg-surface p-8 text-center">
+      <p class="text-text">Не удалось загрузить библиотеку.</p>
+      <button class="mt-3 rounded-control bg-pine px-4 py-2 text-sm font-semibold text-white" @click="load()">Повторить</button>
+    </div>
+    <p v-else-if="!items || items.length === 0" class="mt-8 rounded-card border border-black/5 bg-surface px-5 py-10 text-center text-sm text-muted">
+      {{ author ? `У автора ${author} нет материалов по текущим фильтрам.` : 'Материалов пока нет — загляните позже.' }}
+    </p>
+    <div v-else class="mt-8 grid grid-cols-3 gap-6">
+      <article v-for="a in items" :key="a.id"
+        class="relative flex flex-col rounded-card border border-black/5 bg-surface p-5 transition-colors hover:border-pine/30">
+        <RouterLink :to="`/glossary/${a.slug}`" class="absolute inset-0 z-[1] rounded-card focus-visible:ring-2 focus-visible:ring-pine" :aria-label="`Открыть статью: ${a.title}`"></RouterLink>
+        <p class="text-[12px] uppercase tracking-wide text-muted">{{ a.sportCategoryName }}</p>
+        <h2 class="mt-2 text-[18px] font-semibold leading-snug text-text">{{ a.title }}</h2>
+        <p class="mt-2 line-clamp-3 text-sm text-muted">{{ a.content.replace(/<[^>]+>/g, ' ').slice(0, 180) }}</p>
+        <p class="mt-auto pt-4 text-[12px] text-muted">
+          <button type="button" class="relative z-[2] underline-offset-4 hover:text-pine hover:underline" :title="`Статьи автора ${a.authorName}`" @click="setAuthor(a.authorName)">{{ a.authorName }}</button>
+          · {{ formatDate(a.publishDate) }} · {{ a.viewsCount }} просм.
+        </p>
+      </article>
+    </div>
+
+    <div v-if="items && items.length" class="mt-8 flex items-center justify-between text-sm text-muted">
+      <span>{{ rangeLabel }}</span>
+      <div class="flex gap-2">
+        <button class="rounded-control border border-black/10 px-3 py-1 text-text hover:bg-black/5 disabled:opacity-50" :disabled="page <= 1" @click="page--">←</button>
+        <span class="px-2 py-1">{{ page }} / {{ totalPages || 1 }}</span>
+        <button class="rounded-control border border-black/10 px-3 py-1 text-text hover:bg-black/5 disabled:opacity-50" :disabled="page >= totalPages" @click="page++">→</button>
       </div>
-    </section>
-
-    <section v-else class="mt-6">
-      <FilterBar @reset="eq.reset">
-        <div class="grid flex-1 grid-cols-3 gap-4">
-          <BaseInput id="e-q" label="Поиск" placeholder="Название или описание" :model-value="eq.search.value"
-            @update:model-value="(v: string) => { eq.search.value = v; eq.touch() }" />
-          <BaseSelect id="e-cat" label="Категория" :model-value="eq.category.value" :options="equipmentCategoryOptions"
-            @update:model-value="(v: string) => { eq.category.value = v; eq.touch() }" />
-          <BaseSelect id="e-cond" label="Состояние" :model-value="eq.condition.value" :options="equipmentConditionOptions"
-            @update:model-value="(v: string) => { eq.condition.value = v; eq.touch() }" />
-        </div>
-      </FilterBar>
-
-      <div class="mt-6 flex items-center justify-between gap-6">
-        <p v-if="eq.all.value" class="text-sm text-muted">{{ eq.filtered.value.length }} позиций · {{ eq.paged.value.length }} на странице</p>
-        <SkeletonBlock v-else h="h-4" class="w-56" />
-        <SortSelect id="e-sort" :field="eq.sort.value" :direction="eq.desc.value ? SortDirection.Desc : SortDirection.Asc"
-          :options="equipmentSortOptions"
-          @update:field="(v: string) => { eq.sort.value = v as EquipmentSortKey; eq.touch() }"
-          @update:direction="(v: SortDirection) => { eq.desc.value = v === SortDirection.Desc; eq.touch() }" />
-      </div>
-
-      <div class="mt-6">
-        <div v-if="eq.failed.value"><ErrorState message="Не удалось загрузить снаряжение" @retry="eq.load" /></div>
-        <div v-else-if="!eq.all.value" class="grid grid-cols-3 gap-6">
-          <SkeletonBlock v-for="i in 6" :key="i" h="h-56" />
-        </div>
-        <EmptyState v-else-if="eq.paged.value.length === 0" title="Ничего не найдено"
-          text="Попробуйте другой запрос или сбросьте фильтры.">
-          <BaseButton variant="ghost" class="mt-4" @click="eq.reset">Сбросить фильтры</BaseButton>
-        </EmptyState>
-        <div v-else class="grid grid-cols-3 gap-6">
-          <EquipmentCard v-for="e in eq.paged.value" :key="e.id" :item="e" />
-        </div>
-      </div>
-
-      <div class="mt-8 flex items-center justify-between gap-6 border-t border-muted/20 pt-5">
-        <p class="text-sm text-muted">{{ eq.rangeFrom.value }}–{{ eq.rangeTo.value }} из {{ eq.filtered.value.length }} позиций</p>
-        <BasePagination :page="eq.safePage.value" :total-pages="eq.totalPages.value" @change="eq.setPage" />
-      </div>
-    </section>
+    </div>
   </div>
 </template>
