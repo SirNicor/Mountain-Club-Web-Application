@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { ROUTES } from './routes'
+import type { TokenResponseDto } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
@@ -11,7 +12,19 @@ export const apiClient = axios.create({
   withCredentials: true
 })
 
-const silentDisabled = () => import.meta.env.VITE_DISABLE_SILENT_REFRESH !== 'false'
+export const silentRefreshEnabled = () => import.meta.env.VITE_DISABLE_SILENT_REFRESH !== 'true'
+const silentDisabled = () => !silentRefreshEnabled()
+
+let refreshInFlight: Promise<TokenResponseDto> | null = null
+export function refreshSession(): Promise<TokenResponseDto> {
+  if (!refreshInFlight) {
+    refreshInFlight = axios
+      .post<TokenResponseDto>(`${BASE_URL}${ROUTES.auth.refresh}`, null, { withCredentials: true })
+      .then((r) => r.data)
+      .finally(() => { refreshInFlight = null })
+  }
+  return refreshInFlight
+}
 
 apiClient.interceptors.request.use((c: InternalAxiosRequestConfig) => {
   const t = useAuthStore().accessToken
@@ -20,6 +33,8 @@ apiClient.interceptors.request.use((c: InternalAxiosRequestConfig) => {
 })
 
 type RC = InternalAxiosRequestConfig & { _retry?: boolean }
+const AUTH_PATHS: string[] = [ROUTES.auth.login, ROUTES.auth.register, ROUTES.auth.refresh, ROUTES.auth.logout]
+
 async function forceLogout(msg: string) {
   useAuthStore().clear()
   useUiStore().toast(msg, 'error')
@@ -38,21 +53,16 @@ apiClient.interceptors.response.use(
       if (router.currentRoute.value.meta.adminPage) await router.push({ name: 'forbidden' })
       return Promise.reject(error)
     }
-    if (st === 401 && orig) {
+    if (st === 401 && orig && !AUTH_PATHS.includes(orig.url ?? '')) {
       if (silentDisabled()) { await forceLogout('Сессия истекла, войдите снова'); return Promise.reject(error) }
       if (!orig._retry) {
         orig._retry = true
-        const data = await axios
-          .post<import('./types').TokenResponseDto>(`${BASE_URL}${ROUTES.auth.refresh}`, null, { withCredentials: true })
-          .then((r) => r.data)
-          .catch(() => null)
+        const data = await refreshSession().catch(() => null)
         if (data?.accessToken) {
           useAuthStore().setAuth(data)
           orig.headers.Authorization = `Bearer ${data.accessToken}`
           return apiClient(orig)
         }
-        await forceLogout('Сессия истекла, войдите снова')
-        return Promise.reject(error)
       }
       await forceLogout('Сессия истекла, войдите снова')
     }

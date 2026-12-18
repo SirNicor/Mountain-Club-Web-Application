@@ -71,3 +71,12 @@ export interface NotificationDto {
   id: number; userId: number; title: string; message: string; type: string
   actionUrl?: string; isRead: boolean; readAt?: string; createdAt: string
 }
+
+export interface CreateEventRequest {
+  title: string; description: string; program: string; preparation: string
+  cancellationPolicy: string; eventTypeId: number; difficultyLevelId: number; locationId: number
+  eventDate: string; endDate: string; registrationDeadline: string
+  maxParticipants: number; price: number; tagIds?: number[]
+}
+export interface IssueEquipmentRequest { eventId: number; equipmentId: number; count: number }
+export interface ReturnEquipmentRequest { eventId: number; equipmentId: number; count: number }

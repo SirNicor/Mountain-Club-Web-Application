@@ -86,7 +86,7 @@ async function confirmModal() {
     </div>
 
     <div class="mt-8 grid grid-cols-3 gap-4">
-      <BaseInput id="ae-q" label="Поиск" placeholder="Название или организатор" :model-value="search"
+      <BaseInput id="ae-q" label="Поиск" placeholder="Название или описание" :model-value="search"
         @update:model-value="(v: string) => { search = v; admin.touch(); admin.load() }" />
       <BaseSelect id="ae-status" label="Статус" :model-value="String(statusId ?? '')" :options="statusOptions"
         @update:model-value="(v: string) => { statusId = v ? Number(v) : null; admin.touch(); admin.load() }" />

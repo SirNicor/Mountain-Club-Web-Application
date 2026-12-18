@@ -52,7 +52,7 @@ onMounted(load)
     </div>
     <div class="border-t border-white/10">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 text-xs text-footertext/80">
-        <span>© 2026 Вне тропы. Бережно к природе и друг к другу.</span>
+        <span>© 2026 Горный клуб ЮРГПУ(НПИ) им. В. Овсянникова. Бережно к природе и друг к другу.</span>
         <RouterLink to="/about/privacy" class="hover:text-white">Политика конфиденциальности</RouterLink>
       </div>
     </div>

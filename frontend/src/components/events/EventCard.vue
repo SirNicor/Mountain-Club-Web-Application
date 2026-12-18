@@ -54,6 +54,7 @@ const scene = computed(() => {
         <div class="flex items-center justify-between text-xs text-muted">
           <span>{{ event.currentParticipants }} / {{ event.maxParticipants }} записаны</span>
           <span v-if="!past && event.isRegistrationOpen && freeSlots > 0" class="font-medium text-pine">{{ freeSlots }} мест свободно</span>
+          <span v-else-if="event.isCancelled" class="text-accent">Отменено</span>
           <span v-else-if="past">Завершено</span>
           <span v-else class="text-accent">Мест нет</span>
         </div>

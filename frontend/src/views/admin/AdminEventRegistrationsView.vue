@@ -5,6 +5,7 @@ import { useUiStore } from '@/stores/ui'
 import { useAdminRegistrations } from '@/composables/useAdminRegistrations'
 import type { EventRegistrationDto } from '@/api/types'
 import { formatDate, formatDateTime, formatMoney } from '@/utils/format'
+import { paymentStatusLabel } from '@/constants/ui'
 import BaseTable from '@/components/ui/BaseTable.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -99,7 +100,7 @@ async function confirmModal() {
           </span>
         </template>
         <template #cell-payment="{ row }">
-          <span class="text-sm">{{ formatMoney((row as unknown as EventRegistrationDto).paymentAmount) }} · {{ (row as unknown as EventRegistrationDto).paymentStatus }}</span>
+          <span class="text-sm">{{ formatMoney((row as unknown as EventRegistrationDto).paymentAmount) }} · {{ paymentStatusLabel((row as unknown as EventRegistrationDto).paymentStatus) }}</span>
         </template>
         <template #cell-actions="{ row }">
           <div class="flex flex-wrap items-center gap-2">

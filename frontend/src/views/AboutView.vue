@@ -24,7 +24,7 @@ const sceneOf = (code: string) => {
   if (c.includes('mount') || c.includes('альп')) return 'ridge'
   return 'forest'
 }
-const copyOf = (name: string) => ABOUT_COPY.directions[name]
+const copyOf = (code: string) => ABOUT_COPY.directions[code]
 </script>
 <template>
   <div ref="root">
@@ -92,17 +92,17 @@ const copyOf = (name: string) => ABOUT_COPY.directions[name]
               class="h-full w-full transition-transform duration-500 group-hover:scale-105" />
           </RouterLink>
           <div :class="i % 2 === 1 ? 'order-1' : ''">
-            <p class="text-xs uppercase tracking-[0.18em] text-pine">{{ copyOf(c.name)?.keywords ?? c.code }}</p>
+            <p class="text-xs uppercase tracking-[0.18em] text-pine">{{ copyOf(c.code)?.keywords ?? c.code }}</p>
             <h3 class="mt-3">
               <RouterLink :to="`/about/${c.code}`" class="transition-colors hover:text-pine">{{ c.name }}</RouterLink>
             </h3>
-            <p class="mt-4 text-muted">{{ copyOf(c.name)?.theory ?? c.description }}</p>
+            <p class="mt-4 text-muted">{{ copyOf(c.code)?.theory ?? c.description }}</p>
             <p class="mt-4 inline-flex rounded-control bg-band px-3 py-1.5 text-xs font-medium text-pine">
-              {{ copyOf(c.name)?.season ?? 'Сезон уточняется' }}
+              {{ copyOf(c.code)?.season ?? 'Сезон уточняется' }}
             </p>
-            <p v-if="dir.firstFor.value(c.name)" class="mt-4 text-sm text-muted">
-              <RouterLink :to="`/events/${dir.firstFor.value(c.name)!.id}`" class="font-medium text-text underline-offset-4 hover:text-pine hover:underline">
-                {{ dir.firstFor.value(c.name)!.title }} · {{ formatDate(dir.firstFor.value(c.name)!.eventDate) }} ↗
+            <p v-if="dir.firstFor.value(c.code)" class="mt-4 text-sm text-muted">
+              <RouterLink :to="`/events/${dir.firstFor.value(c.code)!.id}`" class="font-medium text-text underline-offset-4 hover:text-pine hover:underline">
+                {{ dir.firstFor.value(c.code)!.title }} · {{ formatDate(dir.firstFor.value(c.code)!.eventDate) }} ↗
               </RouterLink>
             </p>
           </div>

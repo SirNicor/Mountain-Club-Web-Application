@@ -6,8 +6,9 @@ export interface EventStatusLookup {
   displayOrder: number
 }
 export const EVENT_STATUS_SEED: EventStatusLookup[] = [
-  { id: 1, code: 'Draft', name: 'Черновик', displayOrder: 1 },
-  { id: 2, code: 'Published', name: 'Опубликовано', displayOrder: 2 },
-  { id: 3, code: 'Cancelled', name: 'Отменено', displayOrder: 3 },
-  { id: 4, code: 'Completed', name: 'Завершено', displayOrder: 4 }
+  { id: 7, code: 'Announced', name: 'Объявлено', displayOrder: 1 },
+  { id: 4, code: 'InProgress', name: 'Проходит', displayOrder: 2 },
+  { id: 5, code: 'Completed', name: 'Прошло', displayOrder: 3 },
+  { id: 6, code: 'Cancelled', name: 'Отменено', displayOrder: 4 },
+  { id: 8, code: 'Postponed', name: 'Отложено', displayOrder: 5 }
 ]

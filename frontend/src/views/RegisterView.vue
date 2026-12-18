@@ -40,18 +40,25 @@ function duplicateField(msg: string): 'login' | 'email' | 'phone' | null {
 
 function validate(): boolean {
   const e: Record<string, string> = {}
-  if (!form.value.login.trim()) e.login = 'Обязательно'
+  const login = form.value.login.trim()
+  if (!login) e.login = 'Обязательно'
+  else if (login.length < 3 || login.length > 50) e.login = '3–50 символов'
+  else if (!/^[a-zA-Z0-9_.-]+$/.test(login)) e.login = 'Только латиница, цифры, _ . -'
   if (!/.+@.+\..+/.test(form.value.email)) e.email = 'Некорректный email'
+  else if (form.value.email.length > 255) e.email = 'Максимум 255 символов'
   if (!PHONE_RE.test(normalizePhone(form.value.phone))) e.phone = '10–15 цифр, допускается +'
   if (form.value.password.length < 8) e.password = 'Минимум 8 символов'
   if (form.value.password.length > 128) e.password = 'Максимум 128 символов'
   if (form.value.password !== form.value.password2) e.password2 = 'Пароли не совпадают'
   if (!form.value.firstName.trim()) e.firstName = 'Обязательно'
+  else if (form.value.firstName.trim().length > 50) e.firstName = 'Максимум 50 символов'
   if (!form.value.lastName.trim()) e.lastName = 'Обязательно'
+  else if (form.value.lastName.trim().length > 50) e.lastName = 'Максимум 50 символов'
   if (!form.value.gender) e.gender = 'Выберите пол'
   const exp = Number(form.value.experienceMonths)
   if (form.value.experienceMonths !== '' && (!Number.isFinite(exp) || exp < 0)) e.experienceMonths = 'Неотрицательное число'
   if (!form.value.emergencyContactName.trim()) e.ecn = 'Обязательно'
+  else if (form.value.emergencyContactName.trim().length > 100) e.ecn = 'Максимум 100 символов'
   if (!PHONE_RE.test(normalizePhone(form.value.emergencyContactPhone))) e.ecp = '10–15 цифр, допускается +'
   if (!form.value.consent) e.consent = 'Нужно согласие'
   errors.value = e
@@ -111,8 +118,8 @@ async function submit() {
     </div>
 
     <div v-if="created" class="mt-6 rounded-card border border-black/5 bg-surface p-6 shadow-sm">
-      <h2>Аккаунт создан — войдите</h2>
-      <p class="mt-3 text-sm text-muted">Аккаунт «{{ created.login }}» зарегистрирован. Войди с логином и паролем, чтобы записываться на события.</p>
+      <h2>Аккаунт создан — ждём подтверждения</h2>
+      <p class="mt-3 text-sm text-muted">Аккаунт «{{ created.login }}» зарегистрирован. Вход станет доступен после подтверждения администратором — затем сможешь записываться на события.</p>
       <p v-if="created.isBlocked" role="status" class="mt-3 rounded-control bg-[#C62828]/10 px-3 py-2 text-sm text-[#C62828]">
         Аккаунт заблокирован администратором: вход недоступен до снятия блокировки.
       </p>

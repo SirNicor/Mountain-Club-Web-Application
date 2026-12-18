@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { PhotoDto } from '@/api/types'
 
 const props = defineProps<{ photos: PhotoDto[]; index: number | null }>()
@@ -34,8 +34,8 @@ onBeforeUnmount(() => {
 function syncScrollLock() {
   document.body.style.overflow = open.value ? 'hidden' : ''
 }
-import { watch } from 'vue'
 watch(open, syncScrollLock, { immediate: true })
+watch(() => props.index, () => { imgFailed.value = false })
 </script>
 <template>
   <Teleport to="body">
@@ -48,7 +48,10 @@ watch(open, syncScrollLock, { immediate: true })
       <div class="relative flex flex-1 items-center justify-center px-16">
         <button type="button" aria-label="Предыдущее фото"
           class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-4 py-3 text-white hover:bg-white/20" @click="step(-1)">‹</button>
-        <img :src="imgFailed ? '' : current.fileUrl" :alt="current.description || current.fileName"
+        <div v-if="imgFailed" class="rounded-card bg-white/10 px-10 py-16 text-center text-sm text-white/70">
+          Не удалось загрузить изображение
+        </div>
+        <img v-else :src="current.fileUrl" :alt="current.description || current.fileName"
           @error="imgFailed = true"
           class="max-h-[72vh] max-w-full rounded-card object-contain shadow-2xl" />
         <button type="button" aria-label="Следующее фото"

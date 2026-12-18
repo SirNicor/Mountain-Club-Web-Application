@@ -7,6 +7,7 @@ import { usePageContent } from '@/composables/usePageContent'
 import { useReveal } from '@/composables/useReveal'
 import { isStaticPageKey } from '@/content/pageKeys'
 import { ABOUT_COPY } from '@/content/aboutCopy'
+import { sanitizeHtml } from '@/utils/sanitize'
 import EventCard from '@/components/events/EventCard.vue'
 import SceneArt from '@/components/art/SceneArt.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
@@ -29,8 +30,9 @@ const mode = computed<'loading' | 'direction' | 'static' | 'unknown'>(() => {
   if (isStaticPageKey(param.value)) return 'static'
   return 'unknown'
 })
-const copy = computed(() => (category.value ? ABOUT_COPY.directions[category.value.name] : undefined))
-const events = computed(() => (category.value ? dir.listFor.value(category.value.name, 3) : []))
+const copy = computed(() => (category.value ? ABOUT_COPY.directions[category.value.code] : undefined))
+const events = computed(() => (category.value ? dir.listFor.value(category.value.code, 3) : []))
+const renderedPage = computed(() => sanitizeHtml(staticPage.page.value?.content ?? '').html)
 const sceneOf = (code: string) => {
   const c = code.toLowerCase()
   if (c.includes('climb') || c.includes('скало')) return 'cliff'
@@ -109,7 +111,7 @@ watch(param, resolve)
         text="Клуб готовит этот раздел. Загляните позже или напишите нам." />
       <ErrorState v-else-if="staticPage.state.value === 'error'" message="Не удалось загрузить страницу" @retry="staticPage.load(param)" />
       <article v-else class="reveal mt-8 max-w-3xl" data-reveal>
-        <div class="static-content text-muted" v-html="staticPage.page.value?.content" />
+        <div class="static-content text-muted" v-html="renderedPage" />
       </article>
     </template>
 

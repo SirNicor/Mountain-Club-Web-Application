@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { eventsApi } from '@/api/events'
-import { EVENT_DIRECTION_NAMES } from '@/api/mocks/directionAttribution'
+import { EVENT_DIRECTION_CODES } from '@/api/mocks/directionAttribution'
 import type { EventDto } from '@/api/types'
 
 export function useDirectionEvents() {
@@ -11,23 +11,25 @@ export function useDirectionEvents() {
     failed.value = false
     pool.value = null
     try {
-      const [up, past] = await Promise.all([eventsApi.upcoming(1, 50), eventsApi.past(1, 50)])
-      pool.value = [...up.data.items, ...past.data.items]
+      const { data } = await eventsApi.upcoming(1, 50)
+      pool.value = data.items
     } catch {
       failed.value = true
     }
   }
 
-  const directionOf = (e: EventDto) =>
-    EVENT_DIRECTION_NAMES.find((a) => e.title.includes(a.match))?.categoryName ?? null
+  const directionOf = (e: EventDto) => {
+    const title = e.title.toLowerCase()
+    return EVENT_DIRECTION_CODES.find((a) => title.includes(a.match.toLowerCase()))?.categoryCode ?? null
+  }
 
-  const listFor = computed(() => (categoryName: string, limit = 3) =>
+  const listFor = computed(() => (categoryCode: string, limit = 3) =>
     (pool.value ?? [])
-      .filter((e) => directionOf(e) === categoryName)
+      .filter((e) => directionOf(e) === categoryCode)
       .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime())
       .slice(0, limit))
 
-  const firstFor = computed(() => (categoryName: string) => listFor.value(categoryName, 1)[0] ?? null)
+  const firstFor = computed(() => (categoryCode: string) => listFor.value(categoryCode, 1)[0] ?? null)
 
   return { pool, failed, load, listFor, firstFor }
 }

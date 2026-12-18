@@ -1,5 +1,3 @@
-// VERIFY: сверить значения с M015_SeedStaticContent (чтение репозитория недоступно в этой сессии).
-// Ключи соответствуют route-param страниц, на которые уже ссылается футер P0.
 export const PAGE_KEYS = {
   safety: 'safety',
   privacy: 'privacy'

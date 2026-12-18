@@ -21,11 +21,11 @@ export function sanitizeHtml(html: string): { html: string; toc: TocItem[] } {
         child.remove()
         continue
       }
+      const href = child.tagName === 'A' ? child.getAttribute('href') ?? '' : ''
       for (const attr of Array.from(child.attributes).map((a) => a.name)) {
         child.removeAttribute(attr)
       }
       if (child.tagName === 'A') {
-        const href = child.getAttribute('href') ?? ''
         if (/^(https?:|mailto:|#)/i.test(href)) {
           child.setAttribute('href', href)
           child.setAttribute('rel', 'noopener')

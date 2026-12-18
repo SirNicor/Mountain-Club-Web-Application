@@ -42,5 +42,13 @@ export const ROUTES = {
     cancel: (id: number) => `/api/admin/events/${id}/cancel`,
     remove: (id: number) => `/api/admin/events/${id}`
   },
-  admin: { approveUser: (id: number) => `/api/admin/users/${id}/approve` }
+  admin: { approveUser: (id: number) => `/api/admin/users/${id}/approve` },
+  adminEventEditor: {
+    create: '/api/admin/events',
+    update: (id: number) => `/api/admin/events/${id}`
+  },
+  equipmentOps: {
+    issue: '/api/equipment/issue',
+    return: '/api/equipment/return'
+  }
 }

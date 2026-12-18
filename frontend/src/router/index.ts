@@ -4,6 +4,7 @@ import { ADMIN_PAGE_ROLES } from '@/constants/rbac'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import StubView from '@/views/stub/StubView.vue'
+import AdminEventEditView from '@/views/admin/AdminEventEditView.vue'
 
 const routes: RouteRecordRaw[] = [
   { path: '/', component: PublicLayout, children: [
@@ -28,8 +29,8 @@ const routes: RouteRecordRaw[] = [
       return first ? `/${first[0]}` : { name: 'forbidden' }
     } },
     { path: 'events', name: 'admin-events', meta: { adminPage: 'admin/events' }, component: () => import('@/views/admin/AdminEventsView.vue') },
-    { path: 'events/create', name: 'admin-event-create', meta: { adminPage: 'admin/events' }, component: StubView, props: { title: 'Создание события', note: 'Форма создания — этап P11.' } },
-    { path: 'events/:id/edit', name: 'admin-event-edit', meta: { adminPage: 'admin/events' }, component: StubView, props: (r) => ({ title: `Админ: событие #${r.params.id}`, note: 'Форма редактирования — этап P11.' }) },
+    { path: 'events/create', name: 'admin-event-create', meta: { adminPage: 'admin/events' }, component: AdminEventEditView, props: { title: 'Создание события', note: 'Форма создания — этап P11.' } },
+    { path: 'events/:id/edit', name: 'admin-event-edit', meta: { adminPage: 'admin/events' }, component: AdminEventEditView, props: (r) => ({ title: `Админ: событие #${r.params.id}`, note: 'Форма редактирования — этап P11.' }) },
     { path: 'events/:id/registrations', name: 'admin-event-registrations', meta: { adminPage: 'admin/events' }, component: () => import('@/views/admin/AdminEventRegistrationsView.vue'), props: (r) => ({ id: Number(r.params.id) }) },
     { path: 'articles', name: 'admin-articles', meta: { adminPage: 'admin/articles' }, component: StubView, props: { title: 'Админ: статьи' } },
     { path: 'articles/:id/edit', name: 'admin-article-edit', meta: { adminPage: 'admin/articles' }, component: StubView, props: (r) => ({ title: `Админ: статья #${r.params.id}` }) },

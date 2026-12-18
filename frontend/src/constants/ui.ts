@@ -7,3 +7,9 @@ export function difficultyColor(colorCode: string | null | undefined, code?: str
   if (code && DIFFICULTY_COLORS[code]) return DIFFICULTY_COLORS[code]
   return UNKNOWN_COLOR
 }
+export const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  Pending: 'Ожидает оплаты',
+  Paid: 'Оплачено',
+  Refunded: 'Возврат'
+}
+export const paymentStatusLabel = (code: string): string => PAYMENT_STATUS_LABELS[code] ?? code
