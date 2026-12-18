@@ -2,13 +2,17 @@
 import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useHomeFeed } from '@/composables/useHomeFeed'
+import { useHomeMedia } from '@/composables/useHomeMedia'
 import { useDirectionEvents } from '@/composables/useDirectionEvents'
 import { useReferencesStore } from '@/stores/references'
 import { formatDate } from '@/utils/format'
 import { difficultyColor } from '@/constants/ui'
+import MountainArt from '@/components/ui/MountainArt.vue'
+import HomePhoto from '@/components/ui/HomePhoto.vue'
 
 const refs = useReferencesStore()
-const { upcoming, past, loading, failed, load } = useHomeFeed()
+const { upcoming, past, loading, failed, load, coverOf } = useHomeFeed()
+const { items: mediaItems, loading: mediaLoading, failed: mediaFailed, load: loadMedia } = useHomeMedia()
 const dir = useDirectionEvents()
 const firstFor = dir.firstFor
 
@@ -20,15 +24,18 @@ onMounted(() => {
   void refs.loadAll()
   void load()
   void dir.load()
+  void loadMedia()
 })
 </script>
 <template>
   <div>
     <section class="relative overflow-hidden bg-[#12291C] text-white">
-      <svg class="pointer-events-none absolute inset-x-0 bottom-0 h-72 w-full text-pine/50" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
-        <path d="M0 320 L240 140 L420 260 L640 80 L860 240 L1080 120 L1290 250 L1440 160 L1440 320 Z" opacity=".5"></path>
-        <path d="M0 320 L180 220 L380 300 L600 180 L820 300 L1040 200 L1260 300 L1440 220 L1440 320 Z" opacity=".85"></path>
-      </svg>
+      <HomePhoto name="hero" eager img-class="absolute inset-0 h-full w-full object-cover">
+        <MountainArt variant="hero" />
+        <template #overlay>
+          <div class="absolute inset-0 bg-gradient-to-r from-[#12291C]/85 via-[#12291C]/45 to-[#12291C]/15"></div>
+        </template>
+      </HomePhoto>
       <div class="relative mx-auto max-w-6xl px-6 pb-28 pt-24">
         <p class="text-xs uppercase tracking-[0.2em] text-white/60">Новочеркасск, клуб с 1937 года</p>
         <h1 class="mt-6 max-w-3xl text-[56px] font-bold leading-[1.05]">Жизнь начинается в горах.</h1>
@@ -49,10 +56,9 @@ onMounted(() => {
           <p class="mt-3 text-muted">Опыт не обязателен. Достаточно желания. Всему остальному научим.</p>
         </div>
         <div class="rounded-card bg-gradient-to-br from-pine/15 via-band to-secondary/15 p-10">
-          <svg viewBox="0 0 400 160" class="w-full text-pine/60" fill="currentColor" aria-hidden="true">
-            <path d="M0 160 L80 60 L140 120 L210 30 L280 110 L340 60 L400 130 L400 160 Z" opacity=".6"></path>
-            <path d="M0 160 L60 120 L130 150 L200 100 L270 150 L340 110 L400 150 L400 160 Z"></path>
-          </svg>
+          <HomePhoto name="about" img-class="max-h-72 w-full rounded-control object-contain">
+            <MountainArt variant="card" />
+          </HomePhoto>
           <p class="mt-6 text-center text-sm font-medium text-pine">Горный клуб НПИ им. В. Овсянникова</p>
         </div>
       </div>
@@ -81,10 +87,9 @@ onMounted(() => {
         <div v-else class="mt-8 grid grid-cols-3 gap-6">
           <RouterLink v-for="e in upcoming" :key="e.id" :to="`/events/${e.id}`"
             class="flex flex-col overflow-hidden rounded-card border border-black/5 bg-bg transition-colors hover:border-pine/30">
-            <span class="flex h-36 items-end justify-center bg-gradient-to-br from-pine/25 via-band to-secondary/20">
-              <svg viewBox="0 0 200 60" class="w-3/4 text-pine/50" fill="currentColor" aria-hidden="true">
-                <path d="M0 60 L45 18 L80 44 L120 8 L160 40 L200 22 L200 60 Z"></path>
-              </svg>
+            <span class="relative flex h-36 items-end justify-center overflow-hidden bg-gradient-to-br from-pine/25 via-band to-secondary/20">
+              <img v-if="coverOf(e)" :src="coverOf(e)" :alt="e.title" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+              <MountainArt v-else variant="tile" />
             </span>
             <span class="flex flex-1 flex-col p-5">
               <span class="text-[12px] uppercase tracking-wide text-muted">{{ formatDate(e.eventDate) }}</span>
@@ -102,11 +107,9 @@ onMounted(() => {
         <div v-if="hasPast" class="mt-10">
           <h3 class="text-[19px] font-semibold">Прошедшие выезды</h3>
           <ul class="mt-4 space-y-2">
-            <li v-for="e in past" :key="e.id">
-              <RouterLink :to="`/events/${e.id}`" class="flex items-center justify-between gap-4 rounded-control border border-black/5 bg-bg px-4 py-3 text-sm transition-colors hover:border-pine/30 hover:bg-pine/5">
-                <span class="font-medium text-text">{{ e.title }}</span>
-                <span class="text-muted">{{ formatDate(e.eventDate) }} ↗</span>
-              </RouterLink>
+            <li v-for="e in past" :key="e.id" class="flex items-center justify-between gap-4 rounded-control border border-black/5 bg-bg px-4 py-3 text-sm">
+              <RouterLink :to="`/events/${e.id}`" class="font-medium text-text hover:text-pine">{{ e.title }}</RouterLink>
+              <span class="text-muted">{{ formatDate(e.eventDate) }}</span>
             </li>
           </ul>
         </div>
@@ -117,13 +120,11 @@ onMounted(() => {
       <p class="text-xs uppercase tracking-[0.2em] text-pine">03 / Направления</p>
       <h2 class="mt-4">Выбирай свою высоту</h2>
       <div class="mt-8 grid grid-cols-4 gap-4">
-        <div v-for="c in directions" :key="c.id" class="relative rounded-card border border-black/5 bg-surface p-5 transition-colors hover:border-pine/30">
-          <RouterLink :to="`/about/${c.code}`" class="absolute inset-0 z-[1] rounded-card focus-visible:ring-2 focus-visible:ring-pine" :aria-label="`О направлении: ${c.name}`"></RouterLink>
+        <div v-for="c in directions" :key="c.id" class="rounded-card border border-black/5 bg-surface p-5">
           <h3 class="font-semibold text-pine">{{ c.name }}</h3>
-          <p class="mt-2 text-[13px] text-muted">Описание направления, снаряжение и ближайшие планы.</p>
           <RouterLink v-if="firstFor(c.code)" :to="`/events/${firstFor(c.code).id}`"
-            class="relative z-[2] mt-3 block text-[13px] text-secondary underline-offset-4 hover:underline">
-            Ближайший выезд: {{ firstFor(c.code).title }} ↗
+            class="mt-3 block text-[13px] text-secondary underline-offset-4 hover:underline">
+            Ближайший выезд: {{ firstFor(c.code).title }}
           </RouterLink>
           <p v-else class="mt-3 text-[13px] text-muted">Ближайших выездов пока нет.</p>
         </div>
@@ -139,16 +140,29 @@ onMounted(() => {
           <RouterLink to="/media" class="mt-6 inline-block rounded-control border border-pine/30 px-5 py-2.5 font-medium text-pine hover:bg-pine/10">Открыть медиатеку ↗</RouterLink>
         </div>
         <div class="grid grid-cols-2 gap-4">
-          <div class="flex h-40 items-end justify-center rounded-card bg-gradient-to-br from-pine/25 via-surface to-secondary/20">
-            <svg viewBox="0 0 200 60" class="w-3/4 text-pine/50" fill="currentColor" aria-hidden="true">
-              <path d="M0 60 L45 18 L80 44 L120 8 L160 40 L200 22 L200 60 Z"></path>
-            </svg>
-          </div>
-          <div class="flex h-40 items-end justify-center rounded-card bg-gradient-to-br from-secondary/20 via-surface to-pine/25">
-            <svg viewBox="0 0 200 60" class="w-3/4 text-secondary/50" fill="currentColor" aria-hidden="true">
-              <path d="M0 60 L60 24 L110 48 L160 12 L200 40 L200 60 Z"></path>
-            </svg>
-          </div>
+          <template v-if="mediaLoading">
+            <div class="h-40 animate-pulse rounded-card bg-black/5"></div>
+            <div class="h-40 animate-pulse rounded-card bg-black/5"></div>
+          </template>
+          <template v-else-if="mediaFailed || mediaItems.length === 0">
+            <div class="flex h-40 items-end justify-center rounded-card bg-gradient-to-br from-pine/25 via-surface to-secondary/20">
+              <MountainArt variant="tile" />
+            </div>
+            <div class="flex h-40 items-end justify-center rounded-card bg-gradient-to-br from-secondary/20 via-surface to-pine/25">
+              <MountainArt variant="tileAlt" />
+            </div>
+          </template>
+          <RouterLink v-for="(item, i) in mediaItems" :key="item.id" :to="`/media/${item.id}`"
+            class="relative overflow-hidden rounded-card border border-black/5 bg-surface transition-colors hover:border-pine/30">
+            <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" loading="lazy" class="h-40 w-full object-cover" />
+            <div v-else class="flex h-40 items-end justify-center bg-gradient-to-br"
+              :class="i === 0 ? 'from-pine/25 via-surface to-secondary/20' : 'from-secondary/20 via-surface to-pine/25'">
+              <MountainArt :variant="i === 0 ? 'tile' : 'tileAlt'" />
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
+              <p class="text-xs font-medium text-white truncate">{{ item.title }}</p>
+            </div>
+          </RouterLink>
         </div>
       </div>
     </section>

@@ -123,3 +123,4 @@ export interface CreateAlbumRequest { title: string; description: string; eventI
 export interface UpdateAlbumRequest { title: string; description: string; eventId?: number; isPublic: boolean }
 export interface SetCoverRequest { photoId?: number }
 export interface ReorderPhotosRequest { photoIds: number[] }
+export interface FlatPhoto { photo: PhotoDto; albumTitle: string }

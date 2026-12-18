@@ -1,6 +1,8 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { eventsApi } from '@/api/events'
+import { albumsApi } from '@/api/albums'
+import { resolveMediaUrl } from '@/utils/media'
 import { useReferencesStore } from '@/stores/references'
 import { EventSortField, SortDirection, type EventDto, type EventFilter } from '@/api/types'
 
@@ -86,7 +88,35 @@ export function useEventsCalendar() {
   const totalPages = ref(0)
   const failed = ref(false)
   const counts = ref<{ upcoming: number | null; past: number | null }>({ upcoming: null, past: null })
+  const covers = ref<Record<number, string | null>>({})
   let searchTimer: number | undefined
+
+  async function coverForEvent(e: EventDto): Promise<string | null> {
+    try {
+      const { data } = await albumsApi.byEvent(e.id)
+      const albs = data ?? []
+      if (!albs.length) return null
+      const withCover = albs.find((a) => !!a.coverPhotoUrl)
+      if (withCover) return resolveMediaUrl(withCover.coverPhotoUrl)
+      const first = albs[0]
+      try {
+        const p = await albumsApi.photos(first.id, 1, 1)
+        const ph = p.data?.items?.[0]
+        return resolveMediaUrl(ph?.thumbnailUrl || ph?.fileUrl)
+      } catch {
+        return null
+      }
+    } catch {
+      return null
+    }
+  }
+
+  async function loadCovers(list: EventDto[]) {
+    const entries = await Promise.all(
+      list.map(async (e) => [e.id, await coverForEvent(e)] as [number, string | null])
+    )
+    covers.value = Object.fromEntries(entries)
+  }
 
   const buildFilter = (s: CalendarQuery): EventFilter => {
     const t = todayBound()
@@ -120,6 +150,7 @@ export function useEventsCalendar() {
       items.value = data.items
       totalCount.value = data.totalCount
       totalPages.value = data.totalPages
+      void loadCovers(data.items ?? [])
     } catch {
       failed.value = true
     }
@@ -177,9 +208,10 @@ export function useEventsCalendar() {
 
   const rangeFrom = computed(() => (totalCount.value === 0 ? 0 : (query.value.page - 1) * EVENTS_PAGE_SIZE + 1))
   const rangeTo = computed(() => Math.min(query.value.page * EVENTS_PAGE_SIZE, totalCount.value))
+  const coverOf = (e: EventDto) => covers.value[e.id] ?? null
 
   return {
-    refs, query, items, totalCount, totalPages, failed, counts,
+    refs, query, items, totalCount, totalPages, failed, counts, covers, coverOf,
     load, loadCounts, setTab, setFilters, setSearch, setSort, setPage, reset,
     rangeFrom, rangeTo
   }

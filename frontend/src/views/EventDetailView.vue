@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useEventDetails } from '@/composables/useEventDetails'
@@ -8,6 +8,8 @@ import { useClubContacts } from '@/composables/useClubContacts'
 import { useReveal } from '@/composables/useReveal'
 import { difficultyColor } from '@/constants/ui'
 import { formatDate, formatMoney, pluralRu, daysBetweenInclusive } from '@/utils/format'
+import { albumsApi } from '@/api/albums'
+import { resolveMediaUrl } from '@/utils/media'
 import SceneArt from '@/components/art/SceneArt.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -30,6 +32,28 @@ const reg = useRegistrationForm(eventId, () => { void details.load() })
 const root = ref<HTMLElement | null>(null)
 useReveal(root)
 onMounted(() => { refs.loadAll(); contacts.load(); void details.load() })
+
+const coverUrl = computed(() => {
+  const list = albums.value ?? []
+  const a = list.find((x) => !!x.coverPhotoUrl) ?? list[0]
+  return a ? resolveMediaUrl(a.coverPhotoUrl) : null
+})
+const gallery = ref<{ url: string; alt: string }[]>([])
+const galleryAlbumId = ref<number | null>(null)
+async function loadGallery() {
+  const list = albums.value ?? []
+  const alb = list.find((x) => !!x.coverPhotoUrl) ?? list[0]
+  if (!alb) { gallery.value = []; galleryAlbumId.value = null; return }
+  galleryAlbumId.value = alb.id
+  try {
+    const { data } = await albumsApi.photos(alb.id, 1, 8)
+    gallery.value = (data.items ?? []).map((p) => ({
+      url: resolveMediaUrl(p.thumbnailUrl || p.fileUrl) ?? (p.thumbnailUrl || p.fileUrl),
+      alt: p.description || p.fileName
+    }))
+  } catch { gallery.value = [] }
+}
+watch(albums, (v) => { if (v) void loadGallery() }, { immediate: true })
 
 const SCENES: Record<string, string> = {
   Hike: 'forest', Climb: 'ridge', Training: 'cliff', Competition: 'map', Lecture: 'backpack'
@@ -104,8 +128,18 @@ const onCta = () => {
       </p>
 
       <div class="reveal mt-8 h-[340px] overflow-hidden rounded-card shadow-[0_18px_40px_rgba(18,59,44,0.12)]" data-reveal style="--d:200ms">
-        <SceneArt :variant="scene" :seed="event.id" />
+        <img v-if="coverUrl" :src="coverUrl" :alt="event.title" class="h-full w-full object-cover" />
+        <SceneArt v-else :variant="scene" :seed="event.id" />
       </div>
+
+      <section v-if="gallery.length" class="reveal mt-6" data-reveal>
+        <p class="text-xs uppercase tracking-[0.2em] text-pine">Фотографии выезда</p>
+        <div class="mt-3 grid grid-cols-4 gap-3">
+          <RouterLink v-for="(g, i) in gallery" :key="i" :to="`/media/${galleryAlbumId}`" class="block overflow-hidden rounded-card border border-black/5">
+            <img :src="g.url" :alt="g.alt" loading="lazy" class="h-28 w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
+          </RouterLink>
+        </div>
+      </section>
 
       <div class="mt-12 grid grid-cols-3 items-start gap-10">
         <div class="col-span-2 flex flex-col gap-12">

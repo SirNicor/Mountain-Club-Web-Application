@@ -8,6 +8,7 @@ import { useUiStore } from '@/stores/ui'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { difficultyColor } from '@/constants/ui'
 import { INSTRUCTOR_SEED } from '@/api/mocks/instructors'
+import { useEventCover } from '@/composables/useEventCover'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,6 +21,11 @@ const {
   mode, event, loading, loadFailed, saving, banner, errors, form, tagIds, dirty,
   load, submit, publish, unpublish, cancel, toggleTag
 } = useEventEditor(eventId)
+const {
+  available: coverAvailable, loading: coverLoading, busy: coverBusy,
+  error: coverError, selectedId: coverSelected, newTitle: coverNewTitle,
+  cover: coverAlbum, link: linkCover, createAndLink: createCoverAlbum
+} = useEventCover(eventId)
 
 const justSaved = ref(false)
 const cancelOpen = ref(false)
@@ -114,7 +120,40 @@ onBeforeRouteLeave((_to, _from, next) => {
       <div class="space-y-6">
         <p v-if="banner" class="rounded-card border border-[#C62828]/30 bg-[#C62828]/5 px-4 py-3 text-sm text-[#C62828]">{{ banner }}</p>
 
-        <div>
+                <section v-if="mode === 'edit'" class="rounded-card border border-black/5 bg-band p-5">
+          <h2 class="text-text">Обложка события</h2>
+          <p class="mt-1 text-[12px] text-muted">Обложка — это обложка первого привязанного альбома. Фотографии и сама обложка настраиваются в редакторе альбома.</p>
+          <div v-if="coverLoading" class="mt-3 h-24 animate-pulse rounded-card bg-black/5"></div>
+          <template v-else>
+            <div v-if="coverAlbum" class="mt-3 flex items-center gap-4">
+              <img :src="coverAlbum.coverPhotoUrl" :alt="coverAlbum.title" class="h-20 w-32 rounded-control object-cover" />
+              <div>
+                <p class="text-sm font-medium text-text">{{ coverAlbum.title }}</p>
+                <RouterLink :to="`/admin/media/${coverAlbum.id}/edit`" class="text-[13px] text-secondary underline-offset-4 hover:underline">Открыть альбом ↗</RouterLink>
+              </div>
+            </div>
+            <p v-else class="mt-3 text-sm text-muted">Обложки пока нет: привяжите альбом с фотографиями или создайте новый.</p>
+            <div class="mt-4 grid grid-cols-2 gap-4">
+              <div>
+                <label for="cv-link" class="block text-[12px] font-medium text-text">Привязать существующий альбом</label>
+                <select id="cv-link" v-model="coverSelected" class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-sm text-text">
+                  <option value="0" disabled>Выберите альбом</option>
+                  <option v-for="a in coverAvailable" :key="a.id" :value="String(a.id)">{{ a.title }}</option>
+                </select>
+                <button class="mt-2 rounded-control border border-pine/30 px-3 py-1.5 text-[13px] font-medium text-pine hover:bg-pine/10 disabled:opacity-50"
+                  :disabled="coverBusy || coverSelected === '0'" @click="linkCover()">Привязать</button>
+              </div>
+              <div>
+                <label for="cv-new" class="block text-[12px] font-medium text-text">Новый альбом события</label>
+                <input id="cv-new" v-model="coverNewTitle" type="text" placeholder="Название альбома" class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-sm text-text" />
+                <button class="mt-2 rounded-control bg-pine px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-pine/90 disabled:opacity-50"
+                  :disabled="coverBusy || !coverNewTitle.trim()" @click="createCoverAlbum()">Создать и привязать</button>
+              </div>
+            </div>
+            <p v-if="coverError" class="mt-2 text-[13px] text-[#C62828]">{{ coverError }}</p>
+          </template>
+        </section>
+<div>
           <label for="f-title" class="block text-sm font-medium text-text">Название события *</label>
           <input id="f-title" v-model="form.title" type="text" placeholder="Карелия. Выше леса"
             class="mt-1 w-full rounded-control border border-black/10 bg-surface px-3 py-2 text-text" />

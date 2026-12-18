@@ -18,6 +18,8 @@ onMounted(load)
       <div>
         <div class="flex items-center gap-3 text-white"><LogoMark /><span class="font-bold uppercase tracking-wide">Горный клуб НПИ</span></div>
         <p class="mt-5 text-sm">Новочеркасск, клуб с 1937 года</p>
+            <p class="mt-1 text-xs text-footertext/70">ЮРГПУ (НПИ) им. В. Овсянникова, пл. Гагарина, 1</p>
+            <a href="https://vk.com/mountain_club_weekdays" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-xs text-footertext/80 underline underline-offset-4 hover:text-white">vk.com/mountain_club_weekdays ↗</a>
         <p class="mt-1 text-sm">В горы, в лес, к своим.</p>
       </div>
       <nav aria-label="Навигация в подвале" class="text-sm">

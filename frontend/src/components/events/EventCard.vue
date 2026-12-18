@@ -8,7 +8,7 @@ import { formatDate, formatMoney } from '@/utils/format'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import SceneArt from '@/components/art/SceneArt.vue'
 
-const props = withDefaults(defineProps<{ event: EventDto; past?: boolean }>(), { past: false })
+const props = withDefaults(defineProps<{ event: EventDto; past?: boolean; cover?: string | null }>(), { past: false, cover: null })
 const refs = useReferencesStore()
 const difficulty = computed(() => refs.difficulty(props.event.difficultyLevelId))
 const badgeColor = computed(() => difficultyColor(difficulty.value?.colorCode, difficulty.value?.code))
@@ -34,7 +34,9 @@ const scene = computed(() => {
     class="group relative flex flex-col overflow-hidden rounded-card border border-black/5 bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(18,59,44,0.14)] focus-visible:ring-2 focus-visible:ring-pine"
     :class="past ? 'opacity-80 hover:opacity-100' : ''">
     <div class="relative h-44 overflow-hidden" :class="past ? 'saturate-[.35]' : ''">
-      <SceneArt :variant="scene" :seed="event.id"
+      <img v-if="cover" :src="cover" :alt="event.title" loading="lazy"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <SceneArt v-else :variant="scene" :seed="event.id"
         class="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
       <div v-if="past" class="absolute inset-0 bg-bg/30" />
       <BaseBadge v-if="difficulty" :color="badgeColor" :label="difficulty.name"

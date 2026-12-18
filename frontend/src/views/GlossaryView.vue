@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useLibraryArticles } from '@/composables/useLibraryArticles'
 import { useReferencesStore } from '@/stores/references'
 import { formatDate } from '@/utils/format'
+import { resolveMediaUrl } from '@/utils/media'
 import type { ArticleSortField, SortDirection } from '@/api/types'
 
 const refs = useReferencesStore()
@@ -33,6 +34,10 @@ onMounted(async () => {
   await load()
 })
 
+function firstImage(html: string): string | null {
+  const m = /<img[^>]+src="([^"]+)"/i.exec(String(html))
+  return m ? resolveMediaUrl(m[1]) : null
+}
 function setSort(v: string) { sortBy.value = Number(v) as ArticleSortField }
 function flip() { direction.value = (direction.value === 0 ? 1 : 0) as SortDirection }
 </script>
@@ -95,8 +100,10 @@ function flip() { direction.value = (direction.value === 0 ? 1 : 0) as SortDirec
     </p>
     <div v-else class="mt-8 grid grid-cols-3 gap-6">
       <article v-for="a in items" :key="a.id"
-        class="relative flex flex-col rounded-card border border-black/5 bg-surface p-5 transition-colors hover:border-pine/30">
+        class="hover-lift relative flex flex-col rounded-card border border-black/5 bg-surface p-5 transition-colors hover:border-pine/30">
         <RouterLink :to="`/glossary/${a.slug}`" class="absolute inset-0 z-[1] rounded-card focus-visible:ring-2 focus-visible:ring-pine" :aria-label="`Открыть статью: ${a.title}`"></RouterLink>
+        <img v-if="firstImage(a.content)" :src="firstImage(a.content)!" :alt="a.title" loading="lazy"
+          class="-mx-5 -mt-5 mb-4 h-36 w-[calc(100%+2.5rem)] rounded-t-card object-cover" />
         <p class="text-[12px] uppercase tracking-wide text-muted">{{ a.sportCategoryName }}</p>
         <h2 class="mt-2 text-[18px] font-semibold leading-snug text-text">{{ a.title }}</h2>
         <p class="mt-2 line-clamp-3 text-sm text-muted">{{ a.content.replace(/<[^>]+>/g, ' ').slice(0, 180) }}</p>

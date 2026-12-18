@@ -109,8 +109,8 @@ function flip() { direction.value = (direction.value === 0 ? 1 : 0) as SortDirec
           <div v-if="flatLoading" class="mt-6 grid grid-cols-3 gap-4"><div v-for="i in 6" :key="i" class="h-40 animate-pulse rounded-card bg-black/5" /></div>
           <p v-else-if="!flat || flat.length === 0" class="mt-6 rounded-card border border-black/5 bg-surface px-5 py-10 text-center text-sm text-muted">Фотографий пока нет.</p>
           <div v-else class="mt-6 grid grid-cols-3 gap-4">
-            <figure v-for="f in flat" :key="f.photo.id" class="overflow-hidden rounded-card border border-black/5 bg-surface">
-              <img :src="f.photo.thumbnailUrl || f.photo.fileUrl" :alt="f.photo.description || f.photo.fileName" class="h-36 w-full object-cover" loading="lazy" />
+            <figure v-for="f in flat" :key="f.photo.id" class="overflow-hidden rounded-card border border-black/5 bg-band">
+              <img :src="f.photo.thumbnailUrl || f.photo.fileUrl" :alt="f.photo.description || f.photo.fileName" class="h-36 w-full object-cover" loading="lazy" @error="$event.currentTarget.style.display = 'none'" />
               <figcaption class="px-3 py-2 text-[12px] text-muted">{{ f.albumTitle }} · {{ f.photo.fileName }}</figcaption>
             </figure>
           </div>

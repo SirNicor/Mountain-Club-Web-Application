@@ -134,3 +134,33 @@ npm run build         # production-сборка в ../src/Api/wwwroot
 ```
 
 Все проверки должны пройти без предупреждений и ошибок.
+
+## Изображения и графика: где что лежит
+
+1. Декоративная статичная графика (не фотографии)
+   - Логотип: frontend/src/components/layout/LogoMark.vue (inline SVG).
+   - Горные силуэты: frontend/src/components/ui/MountainArt.vue (варианты hero/card/tile/tileAlt, inline SVG).
+   - Фоновые градиенты героев и плиток: Tailwind-классы (bg-gradient-to-br from-pine/… via-band to-secondary/…) в шаблонах страниц.
+   - Растровых статичных фотографий в репозитории НЕТ: все «фото» из макетов заменены векторными плейсхолдерами, чтобы не хранить бинарники в git.
+
+2. Пользовательские фотографии (альбомы, обложки)
+   - Хранение: файловое хранилище backend в каталоге, который раздаёт UseStaticFiles (по умолчанию src/Api/wwwroot/uploads/, настраивается StorageOptions.BasePath).
+   - URL в API: PhotoDto.fileUrl / thumbnailUrl, PhotoAlbumDto.coverPhotoUrl (относительные /uploads/… или абсолютные backend).
+   - Dev: frontend нормализует их через utils/media.ts в /backend-static/… (Vite-прокси на https://localhost:7063), т.к. dev-сервер :5173 не раздаёт статику backend.
+   - Prod: same-origin — фронтенд и /uploads отдаёт один backend из wwwroot.
+
+3. Иконки контактов (справочник club_contact.icon_url, сид M015)
+   - В сидах указаны пути /icons/phone.svg, /icons/email.svg, /icons/telegram.svg, /icons/vk.svg, /icons/pin.svg.
+   - Файлов в src/Api/wwwroot/icons/ сейчас НЕТ; футер рендерит контакты текстом и ссылками и не использует iconUrl.
+   - Если иконки нужны: положить SVG с этими именами в src/Api/wwwroot/icons/ — подхватятся без изменений кода.
+
+4. Favicon
+   - Задаётся в frontend/index.html; при отсутствии файла браузер показывает дефолтную иконку.
+   - Рекомендуется добавить public/favicon.svg (Vite скопирует его в wwwroot) и ссылку <link rel="icon" href="/favicon.svg">.
+
+## Фотографии на главной (drop-in)
+
+Каталог: frontend/public/home/ (инструкция лежит в public/home/README.txt).
+Имена слотов: hero, about, event-1..event-3, media-1..media-2; расширения .jpg/.jpeg/.png/.webp.
+Если файла нет - рендерится векторная заглушка MountainArt; компонент HomePhoto сам перебирает расширения.
+Dev: Vite отдаёт /home/... сразу после сохранения файла. Prod: npm run build копирует папку в src/Api/wwwroot/home/.

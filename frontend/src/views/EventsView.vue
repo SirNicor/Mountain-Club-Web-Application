@@ -17,7 +17,7 @@ import ErrorState from '@/components/ui/ErrorState.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
 const cal = useEventsCalendar()
-const { refs, query, items, totalCount, totalPages, failed, counts } = cal
+const { refs, query, items, totalCount, totalPages, failed, counts, coverOf } = cal
 const root = ref<HTMLElement | null>(null)
 useReveal(root)
 onMounted(() => { refs.loadAll(); cal.load(); cal.loadCounts() })
@@ -99,7 +99,7 @@ const onSortDirection = (v: SortDirection) => cal.setSort(query.value.sortBy, v)
       </EmptyState>
       <div v-else class="grid grid-cols-3 gap-6">
         <div v-for="(e, i) in items" :key="e.id" class="reveal" data-reveal :style="{ '--d': `${(i % 3) * 90}ms` }">
-          <EventCard :event="e" :past="query.tab === 'past'" />
+          <EventCard :event="e" :past="query.tab === 'past'" :cover="coverOf(e)" />
         </div>
       </div>
     </div>
