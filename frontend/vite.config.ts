@@ -19,6 +19,12 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': { target: 'https://localhost:7063', changeOrigin: true, secure: false },
+      '/backend-static': {
+        target: 'https://localhost:7063',
+        changeOrigin: true,
+        secure: false,
+        rewrite: (p) => p.replace(/^\/backend-static/, '')
+      },
       '/health': { target: 'https://localhost:7063', changeOrigin: true, secure: false }
     }
   }

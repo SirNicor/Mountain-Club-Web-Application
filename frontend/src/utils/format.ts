@@ -19,3 +19,13 @@ export const daysBetweenInclusive = (fromIso: string, toIso: string) => {
     - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())
   return Math.max(1, Math.round(ms / 86400000) + 1)
 }
+
+const SLUG_MAP: Record<string, string> = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y',
+  к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f',
+  х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya'
+}
+export function slugify(value: string): string {
+  return value.toLowerCase().split('').map((ch) => (SLUG_MAP[ch] !== undefined ? SLUG_MAP[ch] : ch)).join('')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
+}

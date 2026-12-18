@@ -50,5 +50,49 @@ export const ROUTES = {
   equipmentOps: {
     issue: '/api/equipment/issue',
     return: '/api/equipment/return'
+  },
+  adminArticles: {
+    list: '/api/admin/articles',
+    byId: (id: number) => `/api/admin/articles/${id}`,
+    create: '/api/admin/articles',
+    publish: (id: number) => `/api/admin/articles/${id}/publish`,
+    unpublish: (id: number) => `/api/admin/articles/${id}/unpublish`,
+    remove: (id: number) => `/api/admin/articles/${id}`
+  },
+  adminPages: {
+    list: '/api/admin/pages',
+    update: (key: string) => `/api/admin/pages/${key}`
+  },
+  adminUsers: {
+    list: '/api/admin/users',
+    byId: (id: number) => `/api/admin/users/${id}`,
+    update: (id: number) => `/api/admin/users/${id}`,
+    block: (id: number) => `/api/admin/users/${id}/block`,
+    unblock: (id: number) => `/api/admin/users/${id}/unblock`,
+    confirmEmail: (id: number) => `/api/admin/users/${id}/confirm-email`,
+    approve: (id: number) => `/api/admin/users/${id}/approve`,
+    roles: (id: number) => `/api/admin/users/${id}/roles`,
+    role: (id: number, roleId: number) => `/api/admin/users/${id}/roles/${roleId}`
+  },
+  adminRbac: {
+    pages: '/api/admin/rbac/pages',
+    activities: '/api/admin/rbac/activities',
+    rolePermissions: (id: number) => `/api/admin/rbac/roles/${id}/permissions`
+  },
+  adminAlbums: {
+    list: '/api/admin/albums',
+    byId: (id: number) => `/api/admin/albums/${id}`,
+    create: '/api/admin/albums',
+    update: (id: number) => `/api/admin/albums/${id}`,
+    publish: (id: number) => `/api/admin/albums/${id}/publish`,
+    unpublish: (id: number) => `/api/admin/albums/${id}/unpublish`,
+    remove: (id: number) => `/api/admin/albums/${id}`,
+    cover: (id: number) => `/api/admin/albums/${id}/cover`,
+    photos: (id: number) => `/api/admin/albums/${id}/photos`,
+    upload: (id: number) => `/api/admin/albums/${id}/photos`,
+    reorder: (id: number) => `/api/admin/albums/${id}/photos/reorder`
+  },
+  adminPhotos: {
+    remove: (id: number) => `/api/admin/photos/${id}`
   }
 }

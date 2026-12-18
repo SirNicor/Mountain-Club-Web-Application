@@ -4,6 +4,11 @@ import { ADMIN_PAGE_ROLES } from '@/constants/rbac'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import StubView from '@/views/stub/StubView.vue'
+import AdminAlbumEditView from '@/views/admin/AdminAlbumEditView.vue'
+import AdminMediaView from '@/views/admin/AdminMediaView.vue'
+import AdminUsersView from '@/views/admin/AdminUsersView.vue'
+import AdminArticleEditView from '@/views/admin/AdminArticleEditView.vue'
+import AdminArticlesView from '@/views/admin/AdminArticlesView.vue'
 import AdminEventEditView from '@/views/admin/AdminEventEditView.vue'
 
 const routes: RouteRecordRaw[] = [
@@ -32,10 +37,12 @@ const routes: RouteRecordRaw[] = [
     { path: 'events/create', name: 'admin-event-create', meta: { adminPage: 'admin/events' }, component: AdminEventEditView, props: { title: 'Создание события', note: 'Форма создания — этап P11.' } },
     { path: 'events/:id/edit', name: 'admin-event-edit', meta: { adminPage: 'admin/events' }, component: AdminEventEditView, props: (r) => ({ title: `Админ: событие #${r.params.id}`, note: 'Форма редактирования — этап P11.' }) },
     { path: 'events/:id/registrations', name: 'admin-event-registrations', meta: { adminPage: 'admin/events' }, component: () => import('@/views/admin/AdminEventRegistrationsView.vue'), props: (r) => ({ id: Number(r.params.id) }) },
-    { path: 'articles', name: 'admin-articles', meta: { adminPage: 'admin/articles' }, component: StubView, props: { title: 'Админ: статьи' } },
-    { path: 'articles/:id/edit', name: 'admin-article-edit', meta: { adminPage: 'admin/articles' }, component: StubView, props: (r) => ({ title: `Админ: статья #${r.params.id}` }) },
-    { path: 'users', name: 'admin-users', meta: { adminPage: 'admin/users' }, component: StubView, props: { title: 'Админ: пользователи' } },
-    { path: 'media', name: 'admin-media', meta: { adminPage: 'admin/media' }, component: StubView, props: { title: 'Админ: медиа' } },
+    { path: 'articles', name: 'admin-articles', meta: { adminPage: 'admin/articles' }, component: AdminArticlesView, props: { title: 'Админ: статьи' } },
+    { path: 'articles/:id/edit', name: 'admin-article-edit', meta: { adminPage: 'admin/articles' }, component: AdminArticleEditView, props: (r) => ({ title: `Админ: статья #${r.params.id}` }) },
+    { path: 'articles/new', name: 'admin-article-new', component: AdminArticleEditView, meta: { adminPage: 'admin/articles' } },
+    { path: 'users', name: 'admin-users', meta: { adminPage: 'admin/users' }, component: AdminUsersView, props: { title: 'Админ: пользователи' } },
+    { path: 'media', name: 'admin-media', meta: { adminPage: 'admin/media' }, component: AdminMediaView, props: { title: 'Админ: медиа' } },
+    { path: 'media/:id/edit', name: 'admin-album-edit', component: AdminAlbumEditView, meta: { adminPage: 'admin/media' } },
     { path: 'equipment', name: 'admin-equipment', meta: { adminPage: 'admin/equipment' }, component: StubView, props: { title: 'Админ: снаряжение' } }
   ]},
   { path: '/dev/health', name: 'dev-health', component: () => import('@/views/DevHealthView.vue') },

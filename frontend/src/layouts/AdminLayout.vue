@@ -5,7 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { ADMIN_PAGE_ROLES } from '@/constants/rbac'
 const auth = useAuthStore()
 const LABELS: Record<string, string> = {
-  'admin/events': 'События', 'admin/articles': 'Статьи', 'admin/media': 'Медиа',
+  'admin/events': 'События', 'admin/articles': 'Статьи и тексты', 'admin/media': 'Медиа',
   'admin/equipment': 'Снаряжение', 'admin/users': 'Пользователи'
 }
 const links = computed(() =>

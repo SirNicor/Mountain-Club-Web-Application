@@ -80,3 +80,46 @@ export interface CreateEventRequest {
 }
 export interface IssueEquipmentRequest { eventId: number; equipmentId: number; count: number }
 export interface ReturnEquipmentRequest { eventId: number; equipmentId: number; count: number }
+
+export enum ArticleSortField { PublishDate = 0, Title = 1, ViewsCount = 2 }
+export interface ArticleFilter extends PagedRequest {
+  sportCategoryId?: number; authorId?: number; tagIds?: string
+  dateFrom?: string; dateTo?: string; search?: string
+  isPublished?: boolean; isGuestVisible?: boolean
+  sortBy?: ArticleSortField; direction?: SortDirection
+}
+export interface CreateArticleRequest {
+  title: string; content: string; sportCategoryId: number; isGuestVisible: boolean
+  metaDescription?: string; tagIds?: number[]
+}
+export interface UpdateArticleRequest extends CreateArticleRequest { slug: string }
+export interface UpsertPageContentRequest { title: string; content: string; metaDescription?: string; isPublished: boolean }
+
+export enum UserSortField { Login = 0, Email = 1, CreatedAt = 2, LastLoginAt = 3 }
+export interface UserFilter extends PagedRequest {
+  search?: string; roleId?: number; isBlocked?: boolean; isEmailConfirmed?: boolean
+  sortBy?: UserSortField; direction?: SortDirection
+}
+export interface AdminUserDto {
+  id: number; login: string; email: string; phone?: string; firstName?: string; lastName?: string
+  roles: string[]; isBlocked: boolean; isEmailConfirmed: boolean; isApproved: boolean
+  createdAt: string; lastLoginAt?: string
+}
+export interface AdminUpdateUserRequest { login: string; email: string; phone: string }
+export interface GrantRoleRequest { roleId: number }
+export interface SetRolesRequest { roleIds: number[] }
+export interface RbacPageDto { id: number; pageKey: string; name: string; routePath: string }
+export interface RbacActivityDto { id: number; activityKey: string; name: string; httpMethod: string }
+export interface RbacPermissionDto { pageKey: string; activityKey: string }
+export interface RbacRolePermissionsDto { roleId: number; permissions: RbacPermissionDto[] }
+
+export enum AlbumSortField { UploadDate = 0, Title = 1, PhotosCount = 2, EventDate = 3, EventType = 4 }
+export interface AlbumFilter extends PagedRequest {
+  eventId?: number; eventTypeId?: number; dateFrom?: string; dateTo?: string
+  isPublished?: boolean; isPublic?: boolean
+  sortBy?: AlbumSortField; direction?: SortDirection
+}
+export interface CreateAlbumRequest { title: string; description: string; eventId?: number; isPublic: boolean }
+export interface UpdateAlbumRequest { title: string; description: string; eventId?: number; isPublic: boolean }
+export interface SetCoverRequest { photoId?: number }
+export interface ReorderPhotosRequest { photoIds: number[] }

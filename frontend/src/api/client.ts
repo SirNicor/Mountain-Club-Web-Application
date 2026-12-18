@@ -85,6 +85,8 @@ export const errorFieldErrors = (e: unknown): Record<string, string[]> | null =>
 
 export const errorMessage = (e: unknown): string => {
   if (axios.isAxiosError(e)) {
+    const raw: unknown = e.response?.data
+    if (typeof raw === 'string' && raw.trim()) return raw
     const p = problemOf(e)
     const firstFieldError = p?.errors ? Object.values(p.errors)[0]?.[0] : undefined
     return firstFieldError ?? p?.detail ?? p?.title ?? e.message
